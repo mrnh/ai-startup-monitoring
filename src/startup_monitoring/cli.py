@@ -44,7 +44,7 @@ def main(argv: list[str] | None = None, client_factory: Callable = _default_fact
               f"skipped={summary.skipped}, cost={summary.cost_eur:.2f} EUR")
         if summary.status != "ok":
             print(f"::warning::run finished with status {summary.status}")
-        return 0
+        return 1 if summary.status == "failed" else 0
 
     args.out.mkdir(parents=True, exist_ok=True)
     conn = db.connect(args.db)

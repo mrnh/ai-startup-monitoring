@@ -21,6 +21,36 @@ class ResearchClient(Protocol):
     def research(self, startup: Startup, guard: BudgetGuard) -> CompanyFacts: ...
 
 
+def _norm(url: str) -> str:
+    return url.rstrip("/")
+
+
+def collect_retrieved_urls(content: list) -> set[str]:
+    """URLs the web search tool actually returned (results and citations) in one response."""
+    urls: set[str] = set()
+    for block in content:
+        results = getattr(block, "content", None)
+        if getattr(block, "type", "") == "web_search_tool_result" and isinstance(results, list):
+            urls.update(getattr(x, "url", "") for x in results)
+        for cite in getattr(block, "citations", None) or []:
+            urls.add(getattr(cite, "url", ""))
+    urls.discard("")
+    return {_norm(u) for u in urls}
+
+
+def ground_facts(cf: CompanyFacts, retrieved: set[str]) -> CompanyFacts:
+    """A `reported` fact must cite at least one URL the search tool really returned; otherwise it is
+    downgraded to a low-confidence estimate (never shown as a sourced fact)."""
+    facts = []
+    for f in cf.facts:
+        if f.state == "reported" and not any(_norm(u) in retrieved for u in f.source_urls):
+            f = f.model_copy(update={
+                "state": "estimated", "confidence": "low",
+                "rationale": "downgraded: cited sources were not among the retrieved search results"})
+        facts.append(f)
+    return cf.model_copy(update={"facts": facts})
+
+
 def parse_company_facts(raw: str, slug: str) -> CompanyFacts:
     start, end = raw.find("{"), raw.rfind("}")
     if start < 0 or end <= start:
@@ -61,14 +91,15 @@ class ClaudeResearchClient:
             'state is "reported" (found in a source: source_urls must hold >=1 URL), '
             '"estimated" (educated guess: give rationale with method and inputs, plus confidence '
             'low|medium|high), or "missing" (no reliable basis: value null). '
-            "Never present a guess as reported. Make sure you research the company at the given website, "
+            "Never present a guess as reported. Cite the company's own website for at least one fact. Make sure you research the company at the given website, "
             "not another company with a similar name."
         )
 
     def _redact(self, text: str) -> str:
         return text.replace(self._api_key, "***") if self._api_key else text
 
-    def _call(self, messages: list[dict], slug: str, guard: BudgetGuard) -> str:
+    def _call(self, messages: list[dict], slug: str, guard: BudgetGuard,
+              retrieved: set[str]) -> str:
         msgs = list(messages)
         parts: list[str] = []
         for _ in range(MAX_CONTINUATIONS):
@@ -88,6 +119,7 @@ class ClaudeResearchClient:
             guard.record(slug, r.usage.input_tokens, r.usage.output_tokens, searches)
             if r.stop_reason == "refusal":
                 raise ResearchError("model refused the request")
+            retrieved |= collect_retrieved_urls(r.content)
             parts.extend(b.text for b in r.content if getattr(b, "type", "") == "text")
             if r.stop_reason == "pause_turn":
                 msgs = msgs + [{"role": "assistant", "content": r.content}]
@@ -102,10 +134,11 @@ class ClaudeResearchClient:
                        f"HQ {startup.hq}, sector {startup.sector_label}).",
         }]
         last: ResearchError | None = None
+        retrieved: set[str] = set()
         for _ in range(2):
-            text = self._call(messages, startup.slug, guard)
+            text = self._call(messages, startup.slug, guard, retrieved)
             try:
-                return parse_company_facts(text, startup.slug)
+                return ground_facts(parse_company_facts(text, startup.slug), retrieved)
             except ResearchError as e:
                 last = e
                 messages = messages + [

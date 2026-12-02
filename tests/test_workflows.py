@@ -42,3 +42,9 @@ def test_database_is_persisted_by_force_push_to_data_branch():
     text, data, _ = load("weekly.yml")
     assert "--force" in text and "HEAD:data" in text
     assert "persist" in data["jobs"] and "research" in data["jobs"]["persist"]["needs"]
+
+
+def test_deploy_only_on_success_and_persist_even_after_failure():
+    _, data, _ = load("weekly.yml")
+    assert "if" not in data["jobs"]["deploy"]
+    assert "always()" in data["jobs"]["persist"]["if"]

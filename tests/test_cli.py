@@ -42,3 +42,16 @@ def test_run_creates_missing_db_then_build_writes_site_without_leaking_key(tmp_p
     captured = capsys.readouterr()
     assert KEY not in captured.out + captured.err
     assert KEY not in (out / "index.html").read_text()
+
+
+def test_run_where_every_company_fails_exits_1(tmp_path, monkeypatch):
+    from startup_monitoring.research import ResearchError
+
+    class AllFail:
+        def research(self, startup, guard):
+            raise ResearchError("no")
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", KEY)
+    code = main(["run", "--db", str(tmp_path / "x.db"), "--config-dir", CONFIG],
+                client_factory=lambda k, s, r: AllFail())
+    assert code == 1

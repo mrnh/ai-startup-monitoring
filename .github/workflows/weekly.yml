@@ -34,6 +34,7 @@ jobs:
         with:
           path: site_out
       - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('work/startups.db') != ''
         with:
           name: database
           path: work/startups.db
@@ -53,17 +54,21 @@ jobs:
         uses: actions/deploy-pages@v4
   persist:
     needs: research
+    if: ${{ always() && needs.research.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - id: dl
+        uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: database
           path: ${{ runner.temp }}/db
       - name: Overwrite the data branch with a single commit
+        if: steps.dl.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -109,3 +109,49 @@ def test_two_runs_are_retained_and_cost_is_recorded(conn):
     assert conn.execute("SELECT COUNT(*) FROM run").fetchone()[0] == 2
     assert s2.run_id == s1.run_id + 1
     assert s1.cost_eur == pytest.approx(SETTINGS.prices.input_per_mtok_eur)
+
+
+def test_echoed_domain_without_own_source_is_failed(conn):
+    f = facts_for("plato")
+    for fact in f.facts:
+        fact.source_urls = ["https://techcrunch.com/some-article"]
+    summary = run_weekly(conn, [st("plato")], FakeClient({"plato": f}), RUBRIC, SETTINGS)
+    assert summary.failed == 1
+    reason = conn.execute("SELECT reason FROM company_status WHERE slug='plato'").fetchone()[0]
+    assert "identity unverified" in reason
+    assert conn.execute("SELECT COUNT(*) FROM fact").fetchone()[0] == 0
+
+
+def test_all_companies_failing_marks_run_failed(conn):
+    startups = [st("a"), st("b")]
+    client = FakeClient({"a": ResearchError("x"), "b": ResearchError("y")})
+    summary = run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    assert summary.status == "failed"
+    assert conn.execute("SELECT status FROM run WHERE id=?", (summary.run_id,)).fetchone()[0] == "failed"
+
+
+def test_unexpected_exception_fails_only_that_company(conn):
+    startups = [st("a"), st("b")]
+    client = FakeClient({"a": KeyError("surprise"), "b": facts_for("b")})
+    summary = run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    assert (summary.ok, summary.failed, summary.status) == (1, 1, "ok")
+    reason = conn.execute("SELECT reason FROM company_status WHERE slug='a'").fetchone()[0]
+    assert "unexpected error" in reason and "KeyError" in reason
+
+
+def test_crash_after_loop_still_records_run_with_cost(conn, monkeypatch):
+    from startup_monitoring import pipeline
+
+    class Spender(FakeClient):
+        def research(self, startup, guard):
+            guard.record(startup.slug, 1_000_000, 0, 0)
+            return super().research(startup, guard)
+
+    def boom(*a, **k):
+        raise RuntimeError("db exploded")
+
+    monkeypatch.setattr(pipeline, "rank_companies", boom)
+    with pytest.raises(RuntimeError):
+        run_weekly(conn, [st("a")], Spender({"a": facts_for("a")}), RUBRIC, SETTINGS)
+    row = conn.execute("SELECT status, cost_eur FROM run").fetchone()
+    assert row["status"] == "error" and row["cost_eur"] > 0

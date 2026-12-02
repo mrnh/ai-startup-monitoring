@@ -15,10 +15,15 @@
 </style>
 <script src="{{ root }}plotly.min.js"></script>
 </head><body>
+<div id="stale" hidden style="background:#fff3cd;padding:.5rem 1rem;border-radius:4px;margin-bottom:.5rem">Data may be outdated: the last successful weekly run is more than 10 days old.</div>
 <nav><a href="{{ root }}index.html">Ranking</a><a href="{{ root }}methodology.html">Methodology</a></nav>
 {% block body %}{% endblock %}
-<footer>
+<footer data-started="{{ run.started_at if run else '' }}">
  {% if run %}Last run: {{ run.started_at }} UTC &middot; cost {{ "%.2f"|format(run.cost_eur or 0) }} EUR &middot; rubric {{ run.rubric_version }} &middot; status {{ run.status }}{% else %}No completed run yet{% endif %}
  &middot; v{{ version }} &middot; Not investment advice. Rankings compare only the listed companies.
 </footer>
+{% if run %}<script>
+(function(){var s=new Date("{{ run.started_at }}".replace(" ","T")+"Z");
+ if((Date.now()-s.getTime())>10*86400000){document.getElementById("stale").hidden=false;}})();
+</script>{% endif %}
 </body></html>

@@ -126,3 +126,34 @@ def test_methodology_page_disclaimers(conn, tmp_path):
     text = (build(conn, tmp_path) / "methodology.html").read_text().lower()
     assert "not investment advice" in text
     assert "only the listed companies" in text
+
+
+def test_failed_latest_run_does_not_replace_last_good_ranking(conn, tmp_path):
+    seed(conn)
+    bad = db.start_run(conn, "v")
+    db.save_company_status(conn, bad, "alpha", "failed", "boom")
+    db.finish_run(conn, bad, "failed", 0.1, 1, 0)
+    html = (build(conn, tmp_path) / "index.html").read_text()
+    assert "Alpha" in html and "Beta" in html
+
+
+def test_staleness_banner_is_rendered_client_side(conn, tmp_path):
+    seed(conn)
+    html = (build(conn, tmp_path) / "index.html").read_text()
+    assert 'id="stale"' in html and "data-started=" in html
+
+
+def test_aborted_budget_run_still_builds_and_lists_skipped(conn, tmp_path):
+    startups = [st("alpha", "Alpha"), st("beta", "Beta")]
+    from startup_monitoring.budget import RunBudgetExceeded
+
+    class Aborting(Fake):
+        def research(self, startup, guard):
+            if startup.slug == "beta":
+                raise RunBudgetExceeded("cap")
+            return super().research(startup, guard)
+
+    run_weekly(conn, startups, Aborting({"alpha": facts("alpha", 500), "beta": facts("beta", 1)}),
+               RUBRIC, SETTINGS)
+    html = (build(conn, tmp_path) / "index.html").read_text()
+    assert "Failed or skipped this run" in html and "Beta" in html and "aborted_budget" in html

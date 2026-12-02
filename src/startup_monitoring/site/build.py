@@ -37,7 +37,9 @@ def build_site(conn: sqlite3.Connection, out_dir: Path) -> None:
     common = {"version": __version__, "categories": CATEGORIES}
 
     run = conn.execute(
-        "SELECT * FROM run WHERE status IN ('ok','aborted_budget') ORDER BY id DESC LIMIT 1").fetchone()
+        "SELECT * FROM run WHERE status IN ('ok','aborted_budget') AND EXISTS "
+        "(SELECT 1 FROM company_status c WHERE c.run_id=run.id AND c.status='ok') "
+        "ORDER BY id DESC LIMIT 1").fetchone()
     ranked, insufficient, not_ok, scores, notes = [], [], [], {}, {}
     history: dict[str, list[tuple[str, float]]] = {}
     facts_by_slug: dict[str, list[dict]] = {}

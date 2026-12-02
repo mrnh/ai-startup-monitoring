@@ -31,3 +31,9 @@ def test_valid_fact_roundtrip():
                 source_urls=["https://example.com/about"])
     cf = CompanyFacts(slug="x", website_resolved="https://x.com", facts=[fact])
     assert CompanyFacts.model_validate_json(cf.model_dump_json()) == cf
+
+
+@pytest.mark.parametrize("bad", ["n/a", "javascript:alert(1)", "ftp://x.com/a", "https://"])
+def test_source_urls_must_be_http_urls(bad):
+    with pytest.raises(ValidationError):
+        Fact(category="headcount_growth", key="headcount", value=1, state="reported", source_urls=[bad])

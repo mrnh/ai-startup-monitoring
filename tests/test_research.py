@@ -18,9 +18,13 @@ VALID = ('{"website_resolved": "https://x.com", "facts": [{"category": "headcoun
 NO_SOURCE = VALID.replace('["https://x.com/about"]', "[]")
 
 
-def resp(text, stop="end_turn", inp=100, out=50, searches=1):
+def resp(text, stop="end_turn", inp=100, out=50, searches=1, retrieved=()):
+    blocks = []
+    if retrieved:
+        blocks.append(SimpleNamespace(type="web_search_tool_result",
+                                      content=[SimpleNamespace(url=u) for u in retrieved]))
     return SimpleNamespace(
-        content=[SimpleNamespace(type="text", text=text)], stop_reason=stop,
+        content=blocks + [SimpleNamespace(type="text", text=text)], stop_reason=stop,
         usage=SimpleNamespace(input_tokens=inp, output_tokens=out,
                               server_tool_use=SimpleNamespace(web_search_requests=searches)))
 
@@ -112,3 +116,16 @@ def test_refusal_raises_research_error():
     c, _ = client([resp("", stop="refusal")])
     with pytest.raises(ResearchError):
         c.research(STARTUP, guard())
+
+
+def test_fact_citing_unretrieved_url_is_downgraded_to_estimated():
+    c, _ = client([resp(VALID, retrieved=["https://other.com/page"])])
+    f = c.research(STARTUP, guard()).facts[0]
+    assert f.state == "estimated" and f.confidence == "low"
+    assert "not among the retrieved" in f.rationale
+
+
+def test_fact_citing_retrieved_url_stays_reported():
+    c, _ = client([resp(VALID, retrieved=["https://x.com/about/"])])
+    f = c.research(STARTUP, guard()).facts[0]
+    assert f.state == "reported"

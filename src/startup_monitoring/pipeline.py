@@ -34,6 +34,17 @@ def _same_company(configured: str, resolved: str | None) -> bool:
     return bool(want and got and (got == want or got.endswith("." + want)))
 
 
+def _has_own_domain_source(configured: str, facts) -> bool:
+    want = _host(configured)
+    for f in facts:
+        if f.state == "reported":
+            for u in f.source_urls:
+                host = _host(u)
+                if host == want or host.endswith("." + want):
+                    return True
+    return False
+
+
 def run_weekly(conn: sqlite3.Connection, startups: list[Startup], client: ResearchClient,
                rubric: Rubric, settings: Settings) -> RunSummary:
     db.init_schema(conn)
@@ -45,36 +56,41 @@ def run_weekly(conn: sqlite3.Connection, startups: list[Startup], client: Resear
     scores: dict[str, list[CategoryScore]] = {}
     ok = failed = skipped = 0
     aborted = False
-    for s in active:
-        if aborted:
-            db.save_company_status(conn, run_id, s.slug, "skipped", "run budget exceeded")
-            skipped += 1
-            continue
-        try:
-            facts = client.research(s, guard)
-        except RunBudgetExceeded:
-            aborted = True
-            db.save_company_status(conn, run_id, s.slug, "skipped", "run budget exceeded")
-            skipped += 1
-            continue
-        except (ResearchError, CompanyBudgetExceeded) as e:
-            db.save_company_status(conn, run_id, s.slug, "failed", str(e))
-            failed += 1
-            continue
-        if not _same_company(s.website, facts.website_resolved):
-            db.save_company_status(
-                conn, run_id, s.slug, "failed",
-                f"identity mismatch: expected {s.website}, agent resolved {facts.website_resolved}")
-            failed += 1
-            continue
-        db.save_facts(conn, run_id, s.slug, facts.facts)
-        scores[s.slug] = score_company(rubric, facts.facts)
-        db.save_scores(conn, run_id, s.slug, scores[s.slug])
-        db.save_company_status(conn, run_id, s.slug, "ok", None)
-        ok += 1
+    status = "error"  # overwritten on a normal finish; an unexpected crash still records the run
+    try:
+        for s in active:
+            if aborted:
+                db.save_company_status(conn, run_id, s.slug, "skipped", "run budget exceeded")
+                skipped += 1
+                continue
+            try:
+                facts = client.research(s, guard)
+                if not _same_company(s.website, facts.website_resolved):
+                    raise ResearchError(
+                        f"identity mismatch: expected {s.website}, agent resolved {facts.website_resolved}")
+                if not _has_own_domain_source(s.website, facts.facts):
+                    raise ResearchError(
+                        f"identity unverified: no reported source on the configured domain {_host(s.website)}")
+                db.save_facts(conn, run_id, s.slug, facts.facts)
+                scores[s.slug] = score_company(rubric, facts.facts)
+                db.save_scores(conn, run_id, s.slug, scores[s.slug])
+                db.save_company_status(conn, run_id, s.slug, "ok", None)
+                ok += 1
+            except RunBudgetExceeded:
+                aborted = True
+                db.save_company_status(conn, run_id, s.slug, "skipped", "run budget exceeded")
+                skipped += 1
+            except (ResearchError, CompanyBudgetExceeded) as e:
+                db.save_company_status(conn, run_id, s.slug, "failed", str(e))
+                failed += 1
+            except Exception as e:  # one bad company must not lose the whole run
+                db.save_company_status(conn, run_id, s.slug, "failed",
+                                       f"unexpected error: {type(e).__name__}")
+                failed += 1
 
-    rows = rank_companies(scores, {s.slug: s.name for s in active}, settings.min_categories)
-    db.save_ranking(conn, run_id, rows)
-    status = "aborted_budget" if aborted else "ok"
-    db.finish_run(conn, run_id, status, guard.spent_eur, guard.total_tokens, guard.total_searches)
+        rows = rank_companies(scores, {s.slug: s.name for s in active}, settings.min_categories)
+        db.save_ranking(conn, run_id, rows)
+        status = "aborted_budget" if aborted else ("failed" if active and ok == 0 else "ok")
+    finally:
+        db.finish_run(conn, run_id, status, guard.spent_eur, guard.total_tokens, guard.total_searches)
     return RunSummary(run_id, status, guard.spent_eur, ok, failed, skipped)

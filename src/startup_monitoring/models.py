@@ -1,8 +1,9 @@
 """Domain models: categories, fact states, validated facts returned by the research agent."""
 
 from typing import Literal
+from urllib.parse import urlparse
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, field_validator, model_validator
 
 CATEGORIES: tuple[str, ...] = (
     "funding_valuation",
@@ -27,6 +28,15 @@ class Fact(BaseModel):
     source_urls: list[str] = []
     confidence: Literal["low", "medium", "high"] | None = None
     rationale: str | None = None
+
+    @field_validator("source_urls")
+    @classmethod
+    def _http_urls_only(cls, urls: list[str]) -> list[str]:
+        for u in urls:
+            parsed = urlparse(u)
+            if parsed.scheme not in ("http", "https") or not parsed.netloc:
+                raise ValueError(f"source URL must be http(s): {u!r}")
+        return urls
 
     @model_validator(mode="after")
     def _check_state(self) -> "Fact":
