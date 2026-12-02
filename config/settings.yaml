@@ -4,7 +4,7 @@ per_company_cap_eur: 0.30
 min_categories: 4
 research_model: claude-haiku-5-5   # starting point; pilot run decides (Task 9)
 max_searches_per_company: 6
-prices:                  # PLACEHOLDERS - verify against official pricing in Task 5
-  input_per_mtok_eur: 1.0
-  output_per_mtok_eur: 5.0
-  search_per_call_eur: 0.01
+prices:                  # verified 2026-12-02 against official docs (USD figures used as a conservative EUR proxy)
+  input_per_mtok_eur: 0.10    # Claude Haiku 5.5, prompts <= 100K tokens ($0.50 beyond)
+  output_per_mtok_eur: 0.50
+  search_per_call_eur: 0.01   # web search: $10 per 1,000 searches

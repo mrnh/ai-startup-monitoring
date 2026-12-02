@@ -37,6 +37,7 @@ class Band(BaseModel):
 
 class CategoryRule(BaseModel):
     metric: str
+    description: str = ""
     bands: list[Band]
 
 
