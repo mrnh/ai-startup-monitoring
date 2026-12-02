@@ -1,0 +1,7 @@
+.venv/
+*.db
+site_out/
+__pycache__/
+.superpowers/
+.pytest_cache/
+*.egg-info/
