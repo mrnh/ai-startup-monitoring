@@ -1,0 +1,34 @@
+# Seed list: name, website, HQ and sector label only. No third-party metrics are stored here.
+# ALL websites are best guesses and UNVERIFIED (TODO confirm): the pipeline marks a company
+# failed if the agent resolves a different domain, so a wrong guess fails safe.
+startups:
+  - {slug: black-forest-labs, name: "Black Forest Labs", website: "https://bfl.ai", hq: "Freiburg", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: microagi, name: "MicroAGI", website: "https://microagi.com", hq: "Munich", sector_label: "Robotics", status: active}  # TODO confirm website
+  - {slug: peec-ai, name: "Peec AI", website: "https://peec.ai", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: octonomy, name: "octonomy", website: "https://octonomy.ai", hq: "Cologne", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: nyonic, name: "nyonic", website: "https://nyonic.ai", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: synthflow-ai, name: "SynthFlow AI", website: "https://synthflow.ai", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: almetra, name: "Almetra", website: "https://almetra.ai", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: protea, name: "Protea", website: "https://protea.ai", hq: "Munich", sector_label: "Robotics", status: active}  # TODO confirm website
+  - {slug: kausable, name: "Kausable", website: "https://kausable.com", hq: "Heidelberg", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: generalmind, name: "GeneralMind", website: "https://generalmind.ai", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: interloom, name: "Interloom Technologies", website: "https://interloom.com", hq: "Munich", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: atira, name: "Atira", website: "https://atira.ai", hq: "Gräfelfing", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: telli, name: "telli", website: "https://telli.com", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: rulemapping, name: "Rulemapping Solutions", website: "https://rulemapping.com", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: plato, name: "Plato", website: "https://plato.ai", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: manex-ai, name: "Manex AI", website: "https://manex.ai", hq: "Munich", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: makerverse, name: "MakerVerse", website: "https://makerverse.com", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: emidat, name: "Emidat", website: "https://emidat.com", hq: "Germany", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: finches, name: "Finches", website: "https://finches.ai", hq: "Seefeld", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: terras, name: "Terras", website: "https://terras.ai", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: blockbrain, name: "Blockbrain", website: "https://blockbrain.ai", hq: "Stuttgart", sector_label: "Fintech", status: active}  # TODO confirm website
+  - {slug: mirelo-ai, name: "Mirelo AI", website: "https://mirelo.ai", hq: "Berlin", sector_label: "Consumer Services", status: active}  # TODO confirm website
+  - {slug: cortea-ai, name: "Cortea AI", website: "https://cortea.ai", hq: "Berlin", sector_label: "Legal", status: active}  # TODO confirm website
+  - {slug: nenna-ai, name: "Nenna AI", website: "https://nenna.ai", hq: "Berlin", sector_label: "Cybersecurity", status: active}  # TODO confirm website
+  - {slug: stark, name: "Stark", website: "https://stark-defence.com", hq: "Berlin", sector_label: "Defence", status: active}  # TODO confirm website
+  - {slug: swarm-biotactics, name: "SWARM Biotactics", website: "https://swarm-biotactics.com", hq: "Kassel", sector_label: "Defence", status: active}  # TODO confirm website
+  - {slug: tytan-technologies, name: "TYTAN Technologies", website: "https://tytan-technologies.com", hq: "Munich", sector_label: "Defence", status: active}  # TODO confirm website
+  - {slug: project-q, name: "Project Q", website: "https://project-q.com", hq: "Munich", sector_label: "Defence", status: candidate}  # TODO confirm website
+  - {slug: twentyfour-industries, name: "Twentyfour Industries", website: "https://twentyfour.industries", hq: "Munich", sector_label: "Defence", status: candidate}  # TODO confirm website
+  - {slug: alpine-eagle, name: "Alpine Eagle", website: "https://alpine-eagle.ai", hq: "Munich", sector_label: "Defence", status: candidate}  # TODO confirm website

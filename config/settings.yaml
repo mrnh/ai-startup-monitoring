@@ -1,0 +1,10 @@
+run_cap_eur: 10.0        # hard cap per weekly run
+target_eur: 5.0          # design target
+per_company_cap_eur: 0.30
+min_categories: 4
+research_model: claude-haiku-5-5   # starting point; pilot run decides (Task 9)
+max_searches_per_company: 6
+prices:                  # PLACEHOLDERS - verify against official pricing in Task 5
+  input_per_mtok_eur: 1.0
+  output_per_mtok_eur: 5.0
+  search_per_call_eur: 0.01
