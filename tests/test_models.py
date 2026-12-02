@@ -1,0 +1,33 @@
+import pytest
+from pydantic import ValidationError
+
+from startup_monitoring.models import CATEGORIES, CompanyFacts, Fact
+
+
+def test_categories_order_and_count():
+    assert len(CATEGORIES) == 8
+    assert CATEGORIES[0] == "funding_valuation"
+
+
+def test_reported_fact_requires_source():
+    with pytest.raises(ValidationError):
+        Fact(category="headcount_growth", key="headcount", value=40, state="reported", source_urls=[])
+
+
+def test_estimated_fact_requires_rationale_and_confidence():
+    with pytest.raises(ValidationError):
+        Fact(category="revenue_traction", key="arr_eur_m", value=2.0, state="estimated", rationale=None)
+    with pytest.raises(ValidationError):
+        Fact(category="revenue_traction", key="arr_eur_m", value=2.0, state="estimated", rationale="x", confidence=None)
+
+
+def test_missing_fact_must_have_no_value():
+    with pytest.raises(ValidationError):
+        Fact(category="revenue_traction", key="arr_eur_m", value=5, state="missing")
+
+
+def test_valid_fact_roundtrip():
+    fact = Fact(category="headcount_growth", key="headcount", value=40.0, state="reported",
+                source_urls=["https://example.com/about"])
+    cf = CompanyFacts(slug="x", website_resolved="https://x.com", facts=[fact])
+    assert CompanyFacts.model_validate_json(cf.model_dump_json()) == cf
