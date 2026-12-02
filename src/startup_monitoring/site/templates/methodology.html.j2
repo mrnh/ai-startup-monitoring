@@ -1,0 +1,16 @@
+{% extends "base.html.j2" %}
+{% block body %}
+<h1>Methodology</h1>
+<p>An AI research agent gathers facts about each startup from public web sources every week. Scores are then computed
+ by fixed rules (a versioned rubric of absolute thresholds), never by the model itself.</p>
+<ul>
+ <li>8 categories, each scored 0-10: funding &amp; valuation, revenue &amp; traction, headcount &amp; hiring growth, investor quality,
+  team track record, product &amp; technical momentum, news presence, public perception. Equal weights, maximum 80.</li>
+ <li><b>Reported</b>: found in a source (linked). <b>Estimated</b>: an educated guess with a stated method and confidence.
+  <b>Missing</b>: no reliable basis; excluded and the total is rescaled from the known categories.</li>
+ <li>A company needs at least 4 of 8 categories to be ranked; otherwise it is listed under "Insufficient data".</li>
+ <li>Estimates are never verified facts. A verification step is planned for a later version.</li>
+ <li>The ranking compares only the listed companies, which are a fixed selection, not the whole market.</li>
+</ul>
+<p><b>Not investment advice.</b> Data may be wrong or outdated. The source code is open (MIT).</p>
+{% endblock %}
