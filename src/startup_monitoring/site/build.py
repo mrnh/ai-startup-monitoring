@@ -26,7 +26,7 @@ def _trend_html(history: dict[str, list[tuple[str, float]]]) -> str | None:
     fig = go.Figure()
     for name, points in sorted(history.items()):
         fig.add_scatter(x=[p[0] for p in points], y=[p[1] for p in points], mode="lines+markers", name=name)
-    fig.update_layout(height=420, margin=dict(l=40, r=10, t=10, b=40), yaxis_title="rescaled total (max 80)")
+    fig.update_layout(height=420, margin=dict(l=40, r=10, t=10, b=40), yaxis_title=f"rescaled total (max {len(CATEGORIES) * 10})")
     return fig.to_html(full_html=False, include_plotlyjs=False)
 
 
@@ -36,7 +36,8 @@ def build_site(conn: sqlite3.Connection, out_dir: Path,
     (out_dir / "companies").mkdir(parents=True, exist_ok=True)
     (out_dir / "plotly.min.js").write_text(get_plotlyjs())
     env = _env()
-    common = {"version": __version__, "categories": CATEGORIES, "min_categories": min_categories}
+    common = {"version": __version__, "categories": CATEGORIES, "min_categories": min_categories,
+              "n_categories": len(CATEGORIES), "max_total": len(CATEGORIES) * 10}
 
     run = conn.execute(
         "SELECT * FROM run WHERE status IN ('ok','aborted_budget') AND EXISTS "
@@ -69,7 +70,7 @@ def build_site(conn: sqlite3.Connection, out_dir: Path,
             "WHERE c.run_id=? AND c.status!='ok' ORDER BY s.name", (rid,))]
         for r in conn.execute(
                 "SELECT k.slug, k.name, k.rescaled_total, u.started_at FROM ranking k JOIN run u ON u.id=k.run_id "
-                "WHERE k.ranked=1 ORDER BY k.run_id"):
+                "WHERE k.ranked=1 AND u.rubric_version=? ORDER BY k.run_id", (run["rubric_version"],)):
             history.setdefault(r["name"], []).append((r["started_at"], r["rescaled_total"]))
 
     trend = _trend_html(history)

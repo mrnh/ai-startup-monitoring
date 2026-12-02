@@ -4,11 +4,14 @@
 <p>An AI research agent gathers facts about each startup from public web sources every week. Scores are then computed
  by fixed rules (a versioned rubric of absolute thresholds), never by the model itself.</p>
 <ul>
- <li>8 categories, each scored 0-10: funding &amp; valuation, revenue &amp; traction, headcount &amp; hiring growth, investor quality,
-  team track record, product &amp; technical momentum, news presence, public perception. Equal weights, maximum 80.</li>
+ <li>{{ n_categories }} categories, each scored 0-10: funding &amp; valuation, headcount, investor quality (number of named
+  institutional investors), team track record, product momentum (linkable releases in the last 90 days), news presence
+  (distinct outlets in the last 12 months). Equal weights, maximum {{ max_total }}.</li>
+ <li>Revenue and public perception are not scored: no reliable public data was found for most startups.</li>
+ <li>Trend charts only compare runs made with the same rubric version.</li>
  <li><b>Reported</b>: found in a source (linked). <b>Estimated</b>: an educated guess with a stated method and confidence.
   <b>Missing</b>: no reliable basis; excluded and the total is rescaled from the known categories.</li>
- <li>A company needs at least {{ min_categories }} of 8 categories to be ranked; otherwise it is listed under "Insufficient data".</li>
+ <li>A company needs at least {{ min_categories }} of {{ n_categories }} categories to be ranked; otherwise it is listed under "Insufficient data".</li>
  <li>Estimates are never verified facts. A verification step is planned for a later version.</li>
  <li>The ranking compares only the listed companies, which are a fixed selection, not the whole market.</li>
 </ul>

@@ -6,6 +6,8 @@ from startup_monitoring import db
 from startup_monitoring.budget import BudgetGuard, RunBudgetExceeded
 from startup_monitoring.config import Startup, load_rubric, load_settings
 from startup_monitoring.models import CATEGORIES, CompanyFacts, Fact
+
+N = len(CATEGORIES)
 from startup_monitoring.pipeline import run_weekly
 from startup_monitoring.research import ResearchError
 
@@ -85,7 +87,7 @@ def test_run_budget_exceeded_aborts_and_keeps_completed_companies(conn):
     assert summary.status == "aborted_budget"
     assert (summary.ok, summary.skipped) == (1, 2)
     assert client.called == ["a", "b"]
-    assert conn.execute("SELECT COUNT(*) FROM fact WHERE slug='a'").fetchone()[0] == 8
+    assert conn.execute("SELECT COUNT(*) FROM fact WHERE slug='a'").fetchone()[0] == N
     assert conn.execute("SELECT COUNT(*) FROM ranking").fetchone()[0] == 1
 
 
@@ -157,7 +159,7 @@ def test_crash_after_loop_still_records_run_with_cost(conn, monkeypatch):
     assert row["status"] == "error" and row["cost_eur"] > 0
 
 
-def test_six_of_eight_categories_are_ranked_five_are_not(conn):
+def test_five_of_six_categories_are_ranked_four_are_not(conn):
     def partial(slug, known):
         f = facts_for(slug)
         for fact in f.facts[known:]:
@@ -165,8 +167,8 @@ def test_six_of_eight_categories_are_ranked_five_are_not(conn):
         f.facts[0].source_urls = [f"https://{slug}.com/src"]
         return f
 
-    startups = [st("six"), st("five")]
-    client = FakeClient({"six": partial("six", 6), "five": partial("five", 5)})
+    startups = [st("five"), st("four")]
+    client = FakeClient({"five": partial("five", 5), "four": partial("four", 4)})
     run_weekly(conn, startups, client, RUBRIC, SETTINGS)
     ranked = {r["slug"]: r["ranked"] for r in conn.execute("SELECT slug, ranked FROM ranking")}
-    assert ranked == {"six": 1, "five": 0}
+    assert ranked == {"five": 1, "four": 0}

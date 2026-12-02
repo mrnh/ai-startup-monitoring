@@ -5,7 +5,7 @@ import yaml
 from pydantic import BaseModel, Field
 
 
-DEFAULT_MIN_CATEGORIES = 6
+DEFAULT_MIN_CATEGORIES = 5
 
 
 class Startup(BaseModel):

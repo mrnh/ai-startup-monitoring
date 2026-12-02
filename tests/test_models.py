@@ -5,7 +5,8 @@ from startup_monitoring.models import CATEGORIES, CompanyFacts, Fact
 
 
 def test_categories_order_and_count():
-    assert len(CATEGORIES) == 8
+    assert len(CATEGORIES) == 6
+    assert "revenue_traction" not in CATEGORIES and "public_perception" not in CATEGORIES
     assert CATEGORIES[0] == "funding_valuation"
 
 

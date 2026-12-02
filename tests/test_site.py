@@ -52,9 +52,9 @@ def conn(tmp_path):
 
 def seed(conn, runs=1):
     startups = [st("alpha", "Alpha"), st("beta", "Beta"), st("sparse", "Sparse")]
-    sparse_states = {c: "missing" for c in CATEGORIES[:6]}
+    sparse_states = {c: "missing" for c in CATEGORIES[:4]}
     data = {
-        "alpha": facts("alpha", 500, {"revenue_traction": "estimated", "news_presence": "missing"}),
+        "alpha": facts("alpha", 500, {"product_momentum": "estimated", "news_presence": "missing"}),
         "beta": facts("beta", 20),
         "sparse": facts("sparse", 20, sparse_states),
     }
@@ -162,6 +162,15 @@ def test_aborted_budget_run_still_builds_and_lists_skipped(conn, tmp_path):
 def test_minimum_category_text_follows_the_setting(conn, tmp_path):
     seed(conn)
     out = tmp_path / "site"
-    build_site(conn, out, min_categories=6)
-    assert "6 of 8" in (out / "index.html").read_text()
-    assert "6 of 8" in (out / "methodology.html").read_text()
+    build_site(conn, out, min_categories=5)
+    assert "5 of 6" in (out / "index.html").read_text()
+    assert "5 of 6" in (out / "methodology.html").read_text()
+
+
+def test_trend_ignores_runs_made_with_another_rubric_version(conn, tmp_path):
+    startups = [st("alpha", "Alpha"), st("beta", "Beta")]
+    data = {"alpha": facts("alpha", 500), "beta": facts("beta", 20)}
+    run_weekly(conn, startups, Fake(data), RUBRIC.model_copy(update={"version": "old-rubric"}), SETTINGS)
+    run_weekly(conn, startups, Fake(data), RUBRIC, SETTINGS)
+    html = (build(conn, tmp_path) / "index.html").read_text()
+    assert "not enough history yet" in html

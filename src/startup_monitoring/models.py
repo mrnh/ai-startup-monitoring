@@ -7,13 +7,11 @@ from pydantic import BaseModel, field_validator, model_validator
 
 CATEGORIES: tuple[str, ...] = (
     "funding_valuation",
-    "revenue_traction",
     "headcount_growth",
     "investor_quality",
     "team_track_record",
     "product_momentum",
     "news_presence",
-    "public_perception",
 )
 
 State = Literal["reported", "estimated", "missing"]

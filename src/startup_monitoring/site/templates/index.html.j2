@@ -5,7 +5,7 @@
  <span class="state-reported"></span>reported <span class="state-estimated"></span>estimated (educated guess, see tooltip)
  <span class="state-missing"></span>missing (excluded and rescaled)</p>
 {% if ranked %}
-<table><thead><tr><th>#</th><th>Company</th><th>Total (max 80)</th><th>Coverage</th><th>Categories</th></tr></thead><tbody>
+<table><thead><tr><th>#</th><th>Company</th><th>Total (max {{ max_total }})</th><th>Coverage</th><th>Categories</th></tr></thead><tbody>
 {% for r in ranked %}<tr>
  <td>{{ r.rank }}</td><td><a href="companies/{{ r.slug }}.html">{{ r.name }}</a></td>
  <td>{{ "%.1f"|format(r.rescaled_total) }}{% if r.rescaled_flag %} <span class="muted" title="rescaled from known categories">(rescaled)</span>{% endif %}</td>
@@ -15,7 +15,7 @@
 {% else %}<p>No ranking available yet.</p>{% endif %}
 
 <h2>Insufficient data</h2>
-{% if insufficient %}<p class="muted">Fewer than {{ min_categories }} of 8 categories have data, so these are not ranked.</p>
+{% if insufficient %}<p class="muted">Fewer than {{ min_categories }} of {{ n_categories }} categories have data, so these are not ranked.</p>
 <ul>{% for r in insufficient %}<li><a href="companies/{{ r.slug }}.html">{{ r.name }}</a> ({{ r.coverage_pct }}% coverage)</li>{% endfor %}</ul>
 {% else %}<p class="muted">None.</p>{% endif %}
 
@@ -23,5 +23,5 @@
 <ul>{% for r in not_ok %}<li>{{ r.name }}: {{ r.status }} - {{ r.reason }}</li>{% endfor %}</ul>{% endif %}
 
 <h2>Trend</h2>
-{% if trend %}{{ trend|safe }}{% else %}<p class="muted">not enough history yet - at least two weekly runs are needed.</p>{% endif %}
+{% if trend %}{{ trend|safe }}{% else %}<p class="muted">not enough history yet - at least two weekly runs with the same rubric version are needed.</p>{% endif %}
 {% endblock %}

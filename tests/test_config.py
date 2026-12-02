@@ -51,6 +51,13 @@ def test_owner_confirmed_domains():
         assert got == host, slug
 
 
-def test_min_categories_is_six():
+def test_min_categories_is_five_of_six():
     from startup_monitoring.config import load_settings
-    assert load_settings(ROOT / "config" / "settings.yaml").min_categories == 6
+    assert load_settings(ROOT / "config" / "settings.yaml").min_categories == 5
+
+
+def test_redefined_metrics_are_objective_and_linkable():
+    rules = load_rubric(RUBRIC).categories
+    assert rules["investor_quality"].metric == "institutional_investors"
+    assert rules["product_momentum"].metric == "product_signals_90d"
+    assert rules["news_presence"].metric == "news_outlets_12m"

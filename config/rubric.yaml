@@ -1,36 +1,30 @@
-# Absolute thresholds (draft values, tuned after first real run). Score = score of the highest
-# band whose `min` <= value; below the lowest band -> lowest band's score.
-version: "2026.12-draft"
+# Absolute thresholds (draft values, tuned after real runs). Score = score of the highest band whose
+# `min` <= value; below the lowest band -> lowest band's score.
+# v2 (2026-12-02): dropped revenue_traction and public_perception (no reliable public data in the pilot);
+# redefined investor_quality, product_momentum, news_presence as countable, linkable metrics.
+version: "2026.12-draft-2"
 categories:
   funding_valuation:
     description: "total funding raised, EUR millions"
     metric: total_funding_eur_m
     bands: [{min: 0, score: 1}, {min: 1, score: 2}, {min: 5, score: 3}, {min: 10, score: 4}, {min: 25, score: 5}, {min: 50, score: 6}, {min: 100, score: 7}, {min: 250, score: 8}, {min: 500, score: 9}, {min: 1000, score: 10}]
-  revenue_traction:
-    description: "annual recurring revenue, EUR millions"
-    metric: arr_eur_m
-    bands: [{min: 0, score: 1}, {min: 0.5, score: 3}, {min: 2, score: 5}, {min: 10, score: 7}, {min: 50, score: 9}, {min: 100, score: 10}]
   headcount_growth:
-    description: "current employees"
+    description: "current number of employees"
     metric: headcount
     bands: [{min: 0, score: 1}, {min: 10, score: 3}, {min: 25, score: 5}, {min: 50, score: 7}, {min: 100, score: 8}, {min: 200, score: 10}]
   investor_quality:
-    description: "number of top-tier investors on the cap table"
-    metric: top_tier_investors
-    bands: [{min: 0, score: 1}, {min: 1, score: 5}, {min: 2, score: 8}, {min: 3, score: 10}]
+    description: "number of distinct named institutional investors (VC funds, corporate VCs, public funds; no business angels) in disclosed funding rounds. Count only what a source names; no judgment of prestige"
+    metric: institutional_investors
+    bands: [{min: 0, score: 1}, {min: 1, score: 3}, {min: 2, score: 5}, {min: 3, score: 7}, {min: 4, score: 8}, {min: 6, score: 10}]
   team_track_record:
-    description: "prior founder exits / senior roles at notable companies"
+    description: "number of prior founder exits or C-level roles at notable companies among the founders"
     metric: founder_prior_exits
     bands: [{min: 0, score: 3}, {min: 1, score: 6}, {min: 2, score: 8}, {min: 3, score: 10}]
   product_momentum:
-    description: "releases, repos, papers, patents in the last 90 days"
-    metric: momentum_signals_90d
-    bands: [{min: 0, score: 1}, {min: 1, score: 3}, {min: 3, score: 5}, {min: 6, score: 7}, {min: 10, score: 9}, {min: 20, score: 10}]
+    description: "number of distinct product releases, changelog entries or launches dated within the last 90 days that you can link (count only linkable ones; stop counting at 5)"
+    metric: product_signals_90d
+    bands: [{min: 0, score: 1}, {min: 1, score: 4}, {min: 2, score: 6}, {min: 3, score: 8}, {min: 5, score: 10}]
   news_presence:
-    description: "news articles mentioning the company in the last 90 days"
-    metric: news_mentions_90d
-    bands: [{min: 0, score: 0}, {min: 1, score: 2}, {min: 3, score: 4}, {min: 10, score: 6}, {min: 30, score: 8}, {min: 100, score: 10}]
-  public_perception:
-    description: "aggregate sentiment in [-1, 1]"
-    metric: sentiment_score
-    bands: [{min: -1, score: 0}, {min: -0.5, score: 2}, {min: 0, score: 5}, {min: 0.3, score: 7}, {min: 0.6, score: 9}, {min: 0.8, score: 10}]
+    description: "number of distinct independent news outlets that covered the company within the last 12 months (count only linkable articles; stop counting at 10)"
+    metric: news_outlets_12m
+    bands: [{min: 0, score: 0}, {min: 1, score: 2}, {min: 2, score: 4}, {min: 3, score: 5}, {min: 5, score: 7}, {min: 8, score: 9}, {min: 10, score: 10}]

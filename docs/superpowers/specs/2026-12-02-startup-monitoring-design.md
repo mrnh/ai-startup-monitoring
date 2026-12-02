@@ -97,21 +97,21 @@ History lives **inside** the database (every weekly run appended), which enables
 
 ## 7. Scoring
 
-- **8 categories**, each 0–10, proposed (owner has not edited the list; to be confirmed in review):
-  1 Funding & valuation · 2 Revenue & customer traction · 3 Headcount & hiring growth ·
-  4 Investor quality · 5 Founder/team track record · 6 Product & technical momentum
-  (releases, GitHub/Hugging Face, patents) · 7 News presence · 8 Public perception
-  (sentiment, reviews, Glassdoor).
+- **6 categories** (revised 2026-12-02 after the pilot run; the first draft had 8): 1 Funding & valuation ·
+  2 Headcount & hiring growth · 3 Investor quality (count of named institutional investors, objective) ·
+  4 Founder/team track record · 5 Product & technical momentum (linkable releases in the last 90 days) ·
+  6 News presence (distinct outlets in the last 12 months). Dropped: Revenue & traction and Public perception
+  (0 of 14 companies had a reported value). Total = sum of the 6 scores, maximum 60.
 - **Absolute thresholds** (owner decision): fixed, versioned in `config/rubric.yaml`,
   e.g. headcount >200 → 10, >50 → 7. Values to be tuned once against real first-run data;
   `rubric_version` is stored per run so changes stay explainable.
 - **Scoring is code, not LLM.** The agent supplies facts; code maps facts → scores.
   (Subjective categories like perception use a structured sentiment fact, then thresholds.)
 - **Missing data** (owner decision): make an educated guess (state = `estimated`); if no
-  reliable basis, state = `missing`, **exclude and rescale**: `rescaled_total = mean(known) × 8`.
-- **Minimum coverage** (owner decision 2026-12-02, raised from my proposal of 4 after the pilot run): ≥ 6 of 8 categories must be reported/estimated to be
+  reliable basis, state = `missing`, **exclude and rescale**: `rescaled_total = mean(known) × 6`.
+- **Minimum coverage** (owner decision 2026-12-02, raised from my proposal of 4 after the pilot run): ≥ 5 of 6 categories must be reported/estimated to be
   ranked; otherwise the company appears in an "Insufficient data" list, unranked.
-- Total = sum of the 8 scores (equal weights, max 80).
+- Trends compare only runs with the same `rubric_version` (scores of different rubrics are not comparable).
 
 ## 8. Dashboard (static, GitHub Pages)
 
@@ -155,7 +155,7 @@ labelling; approach A; `data` branch persistence; €10 cap / €5 target; showc
 **My calls (please check):**
 - C1 Each company needs a canonical website; the first run resolves it and the owner confirms.
 - C2 License MIT. Code only; repo contains no third-party commercial data.
-- C3 Minimum coverage is 6/8 (owner decision after pilot; was 4/8); equal category weights.
+- C3 Minimum coverage is 5/6 (owner decision after pilot, roughly 6/8; was 4/8); equal category weights.
 - C4 Weekly cron Monday early UTC; manual dispatch for reruns.
 - C5 If a company's research fails in a run: store a `failed` marker, keep it out of that
   week's ranking instead of reusing stale data silently.

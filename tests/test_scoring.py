@@ -1,6 +1,8 @@
 from startup_monitoring import db
 from startup_monitoring.config import Band, CategoryRule, Rubric
 from startup_monitoring.models import CATEGORIES, Fact
+
+N = len(CATEGORIES)
 from startup_monitoring.scoring import (
     CategoryScore, rank_companies, score_category, score_company,
 )
@@ -50,10 +52,10 @@ def _scores(known: int, value: int = 5):
 
 
 def test_rescaled_total_full_and_half_coverage():
-    rows = rank_companies({"a": _scores(8), "b": _scores(4)}, {"a": "A", "b": "B"}, 4)
+    rows = rank_companies({"a": _scores(N), "b": _scores(N // 2)}, {"a": "A", "b": "B"}, 3)
     by = {r.slug: r for r in rows}
-    assert by["a"].rescaled_total == 40.0 and by["a"].coverage == 1.0
-    assert by["b"].rescaled_total == 40.0 and by["b"].coverage == 0.5 and by["b"].total == 20
+    assert by["a"].rescaled_total == 5.0 * N and by["a"].coverage == 1.0
+    assert by["b"].rescaled_total == 5.0 * N and by["b"].coverage == 0.5 and by["b"].total == 5 * (N // 2)
 
 
 def test_below_min_categories_is_unranked():
@@ -68,7 +70,7 @@ def test_zero_known_categories_does_not_crash():
 
 def test_ties_ordered_by_name_and_unranked_last():
     rows = rank_companies(
-        {"z": _scores(8), "m": _scores(8), "u": _scores(2), "h": _scores(8, 9)},
+        {"z": _scores(N), "m": _scores(N), "u": _scores(2), "h": _scores(N, 9)},
         {"z": "Zed", "m": "Mu", "u": "Un", "h": "Hi"}, 4)
     assert [r.slug for r in rows] == ["h", "m", "z", "u"]
     assert [r.rank for r in rows] == [1, 2, 3, None]
@@ -78,9 +80,9 @@ def test_save_scores_and_ranking_roundtrip(tmp_path):
     conn = db.connect(tmp_path / "t.db")
     db.init_schema(conn)
     rid = db.start_run(conn, "v")
-    db.save_scores(conn, rid, "a", _scores(8))
-    rows = rank_companies({"a": _scores(8)}, {"a": "A"}, 4)
+    db.save_scores(conn, rid, "a", _scores(N))
+    rows = rank_companies({"a": _scores(N)}, {"a": "A"}, 4)
     db.save_ranking(conn, rid, rows)
-    assert conn.execute("SELECT COUNT(*) FROM score").fetchone()[0] == 8
+    assert conn.execute("SELECT COUNT(*) FROM score").fetchone()[0] == N
     r = conn.execute("SELECT rank, ranked, rescaled_total FROM ranking").fetchone()
-    assert (r["rank"], r["ranked"], r["rescaled_total"]) == (1, 1, 40.0)
+    assert (r["rank"], r["ranked"], r["rescaled_total"]) == (1, 1, 5.0 * N)
