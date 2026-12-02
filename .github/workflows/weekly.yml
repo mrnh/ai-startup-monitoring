@@ -1,0 +1,75 @@
+name: weekly
+on:
+  schedule:
+    - cron: "17 5 * * 1"   # Mondays 05:17 UTC
+  workflow_dispatch:
+concurrency:
+  group: weekly-run
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: production        # holds the only secret
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore database from the data branch
+        run: |
+          mkdir -p work
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --depth=1 origin data
+            git show FETCH_HEAD:startups.db > work/startups.db
+          fi
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - name: Research and score
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: uv run python -m startup_monitoring run --db work/startups.db
+      - name: Build site
+        run: uv run python -m startup_monitoring build --db work/startups.db --out site_out
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site_out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: database
+          path: work/startups.db
+          retention-days: 1
+  deploy:
+    needs: research
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+  persist:
+    needs: research
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: database
+          path: ${{ runner.temp }}/db
+      - name: Overwrite the data branch with a single commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan data-snapshot
+          git rm -rf --quiet .
+          cp "$RUNNER_TEMP/db/startups.db" startups.db
+          git add -f startups.db
+          git commit -q -m "data: weekly database snapshot"
+          git push --force origin HEAD:data

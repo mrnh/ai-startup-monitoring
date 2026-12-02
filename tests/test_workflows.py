@@ -1,0 +1,44 @@
+from pathlib import Path
+
+import yaml
+
+WF = Path(__file__).resolve().parent.parent / ".github" / "workflows"
+
+
+def load(name):
+    text = (WF / name).read_text()
+    data = yaml.safe_load(text)
+    triggers = data.get("on", data.get(True))  # YAML 1.1 parses the key `on` as True
+    return text, data, triggers
+
+
+def test_no_pull_request_target_anywhere():
+    for f in WF.glob("*.yml"):
+        assert "pull_request_target" not in f.read_text()
+
+
+def test_weekly_triggers_are_exactly_schedule_and_dispatch():
+    _, _, triggers = load("weekly.yml")
+    assert set(triggers) == {"schedule", "workflow_dispatch"}
+
+
+def test_ci_has_no_secrets_and_read_only_permissions():
+    text, data, _ = load("ci.yml")
+    assert "secrets." not in text
+    assert data["permissions"] == {"contents": "read"}
+
+
+def test_weekly_guardrails():
+    text, data, _ = load("weekly.yml")
+    assert "concurrency" in data
+    research = data["jobs"]["research"]
+    assert research["timeout-minutes"] <= 60
+    assert research["environment"] == "production"
+    assert text.count("secrets.") == 1  # only the API key, only in the research job
+    assert "secrets.ANTHROPIC_API_KEY" in yaml.dump(research)
+
+
+def test_database_is_persisted_by_force_push_to_data_branch():
+    text, data, _ = load("weekly.yml")
+    assert "--force" in text and "HEAD:data" in text
+    assert "persist" in data["jobs"] and "research" in data["jobs"]["persist"]["needs"]
