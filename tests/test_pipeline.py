@@ -1,0 +1,111 @@
+from pathlib import Path
+
+import pytest
+
+from startup_monitoring import db
+from startup_monitoring.budget import BudgetGuard, RunBudgetExceeded
+from startup_monitoring.config import Startup, load_rubric, load_settings
+from startup_monitoring.models import CATEGORIES, CompanyFacts, Fact
+from startup_monitoring.pipeline import run_weekly
+from startup_monitoring.research import ResearchError
+
+ROOT = Path(__file__).resolve().parent.parent
+SETTINGS = load_settings(ROOT / "config" / "settings.yaml")
+RUBRIC = load_rubric(ROOT / "config" / "rubric.yaml")
+
+
+def st(slug, status="active"):
+    return Startup(slug=slug, name=slug.upper(), website=f"https://{slug}.com", hq="Berlin",
+                   sector_label="AI", status=status)
+
+
+def facts_for(slug, resolved=None, value=10.0):
+    facts = [Fact(category=c, key=RUBRIC.categories[c].metric, value=value, state="reported",
+                  source_urls=[f"https://{slug}.com/src"]) for c in CATEGORIES]
+    return CompanyFacts(slug=slug, website_resolved=resolved or f"https://www.{slug}.com", facts=facts)
+
+
+class FakeClient:
+    def __init__(self, behaviour):
+        self.behaviour = behaviour
+        self.called = []
+
+    def research(self, startup, guard):
+        self.called.append(startup.slug)
+        b = self.behaviour[startup.slug]
+        if isinstance(b, Exception):
+            raise b
+        return b
+
+
+@pytest.fixture
+def conn(tmp_path):
+    c = db.connect(tmp_path / "t.db")
+    db.init_schema(c)
+    return c
+
+
+def test_happy_path_ranks_everyone(conn):
+    startups = [st("a"), st("b"), st("c")]
+    client = FakeClient({s.slug: facts_for(s.slug) for s in startups})
+    summary = run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    assert (summary.status, summary.ok, summary.failed, summary.skipped) == ("ok", 3, 0, 0)
+    assert conn.execute("SELECT COUNT(*) FROM ranking WHERE run_id=?", (summary.run_id,)).fetchone()[0] == 3
+    assert conn.execute("SELECT status FROM run WHERE id=?", (summary.run_id,)).fetchone()[0] == "ok"
+
+
+def test_identity_mismatch_is_failed_and_stores_no_facts(conn):
+    startups = [st("plato")]
+    client = FakeClient({"plato": facts_for("plato", resolved="https://plato-pizza.example")})
+    summary = run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    assert summary.failed == 1 and summary.ok == 0
+    assert conn.execute("SELECT COUNT(*) FROM fact").fetchone()[0] == 0
+    reason = conn.execute("SELECT reason FROM company_status WHERE slug='plato'").fetchone()[0]
+    assert "identity mismatch" in reason
+
+
+def test_unresolved_website_is_failed(conn):
+    f = facts_for("a")
+    f.website_resolved = None
+    summary = run_weekly(conn, [st("a")], FakeClient({"a": f}), RUBRIC, SETTINGS)
+    assert summary.failed == 1
+
+
+def test_research_error_does_not_stop_the_run(conn):
+    startups = [st("a"), st("b"), st("c")]
+    client = FakeClient({"a": facts_for("a"), "b": ResearchError("bad json"), "c": facts_for("c")})
+    summary = run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    assert (summary.status, summary.ok, summary.failed) == ("ok", 2, 1)
+
+
+def test_run_budget_exceeded_aborts_and_keeps_completed_companies(conn):
+    startups = [st("a"), st("b"), st("c")]
+    client = FakeClient({"a": facts_for("a"), "b": RunBudgetExceeded("cap"), "c": facts_for("c")})
+    summary = run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    assert summary.status == "aborted_budget"
+    assert (summary.ok, summary.skipped) == (1, 2)
+    assert client.called == ["a", "b"]
+    assert conn.execute("SELECT COUNT(*) FROM fact WHERE slug='a'").fetchone()[0] == 8
+    assert conn.execute("SELECT COUNT(*) FROM ranking").fetchone()[0] == 1
+
+
+def test_candidates_are_not_researched(conn):
+    startups = [st("a"), st("q", status="candidate")]
+    client = FakeClient({"a": facts_for("a"), "q": facts_for("q")})
+    run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    assert client.called == ["a"]
+
+
+def test_two_runs_are_retained_and_cost_is_recorded(conn):
+    class Spender(FakeClient):
+        def research(self, startup, guard):
+            guard.record(startup.slug, 1_000_000, 0, 0)
+            return super().research(startup, guard)
+
+    startups = [st("a")]
+    client = Spender({"a": facts_for("a")})
+    s1 = run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    s2 = run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    assert conn.execute("SELECT COUNT(*) FROM run").fetchone()[0] == 2
+    assert s2.run_id == s1.run_id + 1
+    assert s1.cost_eur == pytest.approx(SETTINGS.prices.input_per_mtok_eur)
