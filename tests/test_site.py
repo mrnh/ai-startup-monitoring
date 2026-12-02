@@ -157,3 +157,11 @@ def test_aborted_budget_run_still_builds_and_lists_skipped(conn, tmp_path):
                RUBRIC, SETTINGS)
     html = (build(conn, tmp_path) / "index.html").read_text()
     assert "Failed or skipped this run" in html and "Beta" in html and "aborted_budget" in html
+
+
+def test_minimum_category_text_follows_the_setting(conn, tmp_path):
+    seed(conn)
+    out = tmp_path / "site"
+    build_site(conn, out, min_categories=6)
+    assert "6 of 8" in (out / "index.html").read_text()
+    assert "6 of 8" in (out / "methodology.html").read_text()

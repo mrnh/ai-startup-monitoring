@@ -109,7 +109,7 @@ History lives **inside** the database (every weekly run appended), which enables
   (Subjective categories like perception use a structured sentiment fact, then thresholds.)
 - **Missing data** (owner decision): make an educated guess (state = `estimated`); if no
   reliable basis, state = `missing`, **exclude and rescale**: `rescaled_total = mean(known) × 8`.
-- **Minimum coverage** (my proposal): ≥ 4 of 8 categories must be reported/estimated to be
+- **Minimum coverage** (owner decision 2026-12-02, raised from my proposal of 4 after the pilot run): ≥ 6 of 8 categories must be reported/estimated to be
   ranked; otherwise the company appears in an "Insufficient data" list, unranked.
 - Total = sum of the 8 scores (equal weights, max 80).
 
@@ -155,7 +155,7 @@ labelling; approach A; `data` branch persistence; €10 cap / €5 target; showc
 **My calls (please check):**
 - C1 Each company needs a canonical website; the first run resolves it and the owner confirms.
 - C2 License MIT. Code only; repo contains no third-party commercial data.
-- C3 Minimum coverage of 4/8; equal category weights.
+- C3 Minimum coverage is 6/8 (owner decision after pilot; was 4/8); equal category weights.
 - C4 Weekly cron Monday early UTC; manual dispatch for reruns.
 - C5 If a company's research fails in a run: store a `failed` marker, keep it out of that
   week's ranking instead of reusing stale data silently.

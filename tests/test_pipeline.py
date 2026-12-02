@@ -155,3 +155,18 @@ def test_crash_after_loop_still_records_run_with_cost(conn, monkeypatch):
         run_weekly(conn, [st("a")], Spender({"a": facts_for("a")}), RUBRIC, SETTINGS)
     row = conn.execute("SELECT status, cost_eur FROM run").fetchone()
     assert row["status"] == "error" and row["cost_eur"] > 0
+
+
+def test_six_of_eight_categories_are_ranked_five_are_not(conn):
+    def partial(slug, known):
+        f = facts_for(slug)
+        for fact in f.facts[known:]:
+            fact.state, fact.value, fact.source_urls = "missing", None, []
+        f.facts[0].source_urls = [f"https://{slug}.com/src"]
+        return f
+
+    startups = [st("six"), st("five")]
+    client = FakeClient({"six": partial("six", 6), "five": partial("five", 5)})
+    run_weekly(conn, startups, client, RUBRIC, SETTINGS)
+    ranked = {r["slug"]: r["ranked"] for r in conn.execute("SELECT slug, ranked FROM ranking")}
+    assert ranked == {"six": 1, "five": 0}

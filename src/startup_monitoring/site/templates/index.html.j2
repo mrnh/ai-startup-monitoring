@@ -15,7 +15,7 @@
 {% else %}<p>No ranking available yet.</p>{% endif %}
 
 <h2>Insufficient data</h2>
-{% if insufficient %}<p class="muted">Fewer than 4 of 8 categories have data, so these are not ranked.</p>
+{% if insufficient %}<p class="muted">Fewer than {{ min_categories }} of 8 categories have data, so these are not ranked.</p>
 <ul>{% for r in insufficient %}<li><a href="companies/{{ r.slug }}.html">{{ r.name }}</a> ({{ r.coverage_pct }}% coverage)</li>{% endfor %}</ul>
 {% else %}<p class="muted">None.</p>{% endif %}
 

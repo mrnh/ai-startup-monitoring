@@ -9,6 +9,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from plotly.offline import get_plotlyjs
 
 from startup_monitoring import __version__
+from startup_monitoring.config import DEFAULT_MIN_CATEGORIES
 from startup_monitoring.models import CATEGORIES
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -29,12 +30,13 @@ def _trend_html(history: dict[str, list[tuple[str, float]]]) -> str | None:
     return fig.to_html(full_html=False, include_plotlyjs=False)
 
 
-def build_site(conn: sqlite3.Connection, out_dir: Path) -> None:
+def build_site(conn: sqlite3.Connection, out_dir: Path,
+               min_categories: int = DEFAULT_MIN_CATEGORIES) -> None:
     out_dir = Path(out_dir)
     (out_dir / "companies").mkdir(parents=True, exist_ok=True)
     (out_dir / "plotly.min.js").write_text(get_plotlyjs())
     env = _env()
-    common = {"version": __version__, "categories": CATEGORIES}
+    common = {"version": __version__, "categories": CATEGORIES, "min_categories": min_categories}
 
     run = conn.execute(
         "SELECT * FROM run WHERE status IN ('ok','aborted_budget') AND EXISTS "

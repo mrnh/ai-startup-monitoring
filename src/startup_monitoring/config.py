@@ -5,6 +5,9 @@ import yaml
 from pydantic import BaseModel, Field
 
 
+DEFAULT_MIN_CATEGORIES = 6
+
+
 class Startup(BaseModel):
     slug: str
     name: str
@@ -24,7 +27,7 @@ class Settings(BaseModel):
     run_cap_eur: float = 10.0
     target_eur: float = 5.0
     per_company_cap_eur: float = 0.30
-    min_categories: int = 4
+    min_categories: int = DEFAULT_MIN_CATEGORIES
     research_model: str
     max_searches_per_company: int
     prices: Prices

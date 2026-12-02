@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None, client_factory: Callable = _default_fact
     build_p = sub.add_parser("build", help="build the static dashboard from the database")
     build_p.add_argument("--db", required=True, type=Path)
     build_p.add_argument("--out", required=True, type=Path)
+    build_p.add_argument("--config-dir", type=Path, default=Path("config"))
     args = parser.parse_args(argv)
 
     if args.cmd == "run":
@@ -53,5 +54,5 @@ def main(argv: list[str] | None = None, client_factory: Callable = _default_fact
     args.out.mkdir(parents=True, exist_ok=True)
     conn = db.connect(args.db)
     db.init_schema(conn)
-    build_site(conn, args.out)
+    build_site(conn, args.out, load_settings(args.config_dir / "settings.yaml").min_categories)
     return 0

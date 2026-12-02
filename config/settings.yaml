@@ -1,7 +1,7 @@
 run_cap_eur: 10.0        # hard cap per weekly run
 target_eur: 5.0          # design target
 per_company_cap_eur: 0.30
-min_categories: 4
+min_categories: 6   # of 8; owner decision 2026-12-02
 research_model: claude-haiku-5-5   # starting point; pilot run decides (Task 9)
 max_searches_per_company: 6
 prices:                  # verified 2026-12-02 against official docs (USD figures used as a conservative EUR proxy)

@@ -8,10 +8,10 @@ STARTUPS = ROOT / "config" / "startups.yaml"
 RUBRIC = ROOT / "config" / "rubric.yaml"
 
 
-def test_startups_seed_has_27_active():
+def test_startups_seed_has_26_active():
     startups = load_startups(STARTUPS)
     active = [s for s in startups if s.status == "active"]
-    assert len(active) == 27
+    assert len(active) == 26
     slugs = [s.slug for s in startups]
     assert len(slugs) == len(set(slugs))
     assert all(s.website.startswith("https://") for s in startups)
@@ -19,7 +19,7 @@ def test_startups_seed_has_27_active():
 
 def test_candidates_flagged():
     by_slug = {s.slug: s for s in load_startups(STARTUPS)}
-    for slug in ("project-q", "twentyfour-industries", "alpine-eagle"):
+    for slug in ("project-q", "twentyfour-industries", "alpine-eagle", "terras"):
         assert by_slug[slug].status == "candidate"
 
 
@@ -35,3 +35,22 @@ def test_seed_has_no_dealroom_data():
     text = STARTUPS.read_text().lower()
     for word in ("dealroom", "valuation", "signal"):
         assert word not in text
+
+
+def test_owner_confirmed_domains():
+    from urllib.parse import urlparse
+    expected = {
+        "kausable": "kausable.ai", "microagi": "microagi.ai", "generalmind": "generalmind.com",
+        "plato": "platoapp.ai", "atira": "atira.ai", "manex-ai": "manex.ai", "mirelo-ai": "mirelo.ai",
+        "protea": "protea.ai", "stark": "stark-defence.com", "synthflow-ai": "synthflow.ai",
+        "telli": "telli.com",
+    }
+    by_slug = {s.slug: s for s in load_startups(STARTUPS)}
+    for slug, host in expected.items():
+        got = (urlparse(by_slug[slug].website).hostname or "").removeprefix("www.")
+        assert got == host, slug
+
+
+def test_min_categories_is_six():
+    from startup_monitoring.config import load_settings
+    assert load_settings(ROOT / "config" / "settings.yaml").min_categories == 6

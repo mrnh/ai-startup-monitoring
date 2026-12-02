@@ -21,7 +21,7 @@ A budget guard wraps step 2: per-company and per-run caps (hard cap 10 EUR per r
 
 - **Fact states:** every data point is `reported` (with source URL), `estimated` (educated guess
   with method + confidence, shown hatched), or `missing` (excluded; totals are rescaled).
-- **Ranking:** 8 categories x 0-10, equal weights. A company needs at least 4 of 8 categories to be
+- **Ranking:** 8 categories x 0-10, equal weights. A company needs at least 6 of 8 categories to be
   ranked; otherwise it is listed under "Insufficient data".
 - **Identity check:** many names are generic ("Plato", "Theo"). If the agent resolves a different
   website than configured, the company is marked failed for that run.
