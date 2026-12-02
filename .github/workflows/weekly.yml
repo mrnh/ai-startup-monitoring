@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "17 5 * * 1"   # Mondays 05:17 UTC
   workflow_dispatch:
+    inputs:
+      run_cap_eur:
+        description: "Optional lower hard cap in EUR for this run (e.g. 2 for a pilot). Empty = settings default."
+        required: false
+        default: ""
 concurrency:
   group: weekly-run
   cancel-in-progress: false
@@ -27,7 +32,11 @@ jobs:
       - name: Research and score
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: uv run python -m startup_monitoring run --db work/startups.db
+          RUN_CAP_EUR: ${{ inputs.run_cap_eur }}
+        run: |
+          ARGS=""
+          if [ -n "$RUN_CAP_EUR" ]; then ARGS="--run-cap-eur $RUN_CAP_EUR"; fi
+          uv run python -m startup_monitoring run --db work/startups.db $ARGS
       - name: Build site
         run: uv run python -m startup_monitoring build --db work/startups.db --out site_out
       - uses: actions/upload-pages-artifact@v3

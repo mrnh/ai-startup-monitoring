@@ -23,6 +23,8 @@ def main(argv: list[str] | None = None, client_factory: Callable = _default_fact
     run_p = sub.add_parser("run", help="research, score and store one weekly run")
     run_p.add_argument("--db", required=True, type=Path)
     run_p.add_argument("--config-dir", type=Path, default=Path("config"))
+    run_p.add_argument("--run-cap-eur", type=float, default=None,
+                       help="override the per-run hard cap (e.g. for a cheap pilot run)")
     build_p = sub.add_parser("build", help="build the static dashboard from the database")
     build_p.add_argument("--db", required=True, type=Path)
     build_p.add_argument("--out", required=True, type=Path)
@@ -35,6 +37,8 @@ def main(argv: list[str] | None = None, client_factory: Callable = _default_fact
             return 2
         cfg = args.config_dir
         settings = load_settings(cfg / "settings.yaml")
+        if args.run_cap_eur is not None:
+            settings = settings.model_copy(update={"run_cap_eur": args.run_cap_eur})
         rubric = load_rubric(cfg / "rubric.yaml")
         startups = load_startups(cfg / "startups.yaml")
         args.db.parent.mkdir(parents=True, exist_ok=True)

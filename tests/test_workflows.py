@@ -48,3 +48,10 @@ def test_deploy_only_on_success_and_persist_even_after_failure():
     _, data, _ = load("weekly.yml")
     assert "if" not in data["jobs"]["deploy"]
     assert "always()" in data["jobs"]["persist"]["if"]
+
+
+def test_weekly_dispatch_has_optional_run_cap_input_passed_via_env():
+    text, _, triggers = load("weekly.yml")
+    assert "run_cap_eur" in triggers["workflow_dispatch"]["inputs"]
+    assert "${{ inputs.run_cap_eur }}" in text
+    assert "run: uv run python -m startup_monitoring run --db work/startups.db ${{" not in text  # no inline injection

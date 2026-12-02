@@ -55,3 +55,16 @@ def test_run_where_every_company_fails_exits_1(tmp_path, monkeypatch):
     code = main(["run", "--db", str(tmp_path / "x.db"), "--config-dir", CONFIG],
                 client_factory=lambda k, s, r: AllFail())
     assert code == 1
+
+
+def test_run_cap_option_overrides_settings(tmp_path, monkeypatch):
+    seen = {}
+
+    def spy_factory(api_key, settings, rubric):
+        seen["cap"] = settings.run_cap_eur
+        return AllGood(rubric)
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", KEY)
+    assert main(["run", "--db", str(tmp_path / "x.db"), "--config-dir", CONFIG, "--run-cap-eur", "1.5"],
+                client_factory=spy_factory) == 0
+    assert seen["cap"] == 1.5
