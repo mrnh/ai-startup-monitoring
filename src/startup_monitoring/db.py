@@ -85,3 +85,20 @@ def save_company_status(conn: sqlite3.Connection, run_id: int, slug: str, status
 def latest_run_id(conn: sqlite3.Connection) -> int | None:
     row = conn.execute("SELECT MAX(id) FROM run").fetchone()
     return row[0]
+
+
+def save_scores(conn: sqlite3.Connection, run_id: int, slug: str, scores) -> None:
+    conn.executemany(
+        "INSERT OR REPLACE INTO score(run_id, slug, category, score, state) VALUES (?,?,?,?,?)",
+        [(run_id, slug, s.category, s.score, s.state) for s in scores],
+    )
+    conn.commit()
+
+
+def save_ranking(conn: sqlite3.Connection, run_id: int, rows) -> None:
+    conn.executemany(
+        "INSERT OR REPLACE INTO ranking(run_id, slug, name, total, rescaled_total, coverage, rank, ranked)"
+        " VALUES (?,?,?,?,?,?,?,?)",
+        [(run_id, r.slug, r.name, r.total, r.rescaled_total, r.coverage, r.rank, int(r.ranked)) for r in rows],
+    )
+    conn.commit()
