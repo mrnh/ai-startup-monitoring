@@ -51,3 +51,4 @@ class CompanyFacts(BaseModel):
     slug: str
     website_resolved: str | None
     facts: list[Fact]
+    retrieved_urls: list[str] = []  # URLs the search tool actually returned (set by the client)

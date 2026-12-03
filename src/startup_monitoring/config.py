@@ -41,6 +41,7 @@ class Band(BaseModel):
 class CategoryRule(BaseModel):
     metric: str
     description: str = ""
+    count: bool = False  # count metric: 'searched, found none' becomes an estimated 0, not missing
     bands: list[Band]
 
 

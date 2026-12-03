@@ -15,6 +15,7 @@ categories:
   investor_quality:
     description: "number of distinct named institutional investors (VC funds, corporate VCs, public funds; no business angels) in disclosed funding rounds. Count only what a source names; no judgment of prestige"
     metric: institutional_investors
+    count: true
     bands: [{min: 0, score: 1}, {min: 1, score: 3}, {min: 2, score: 5}, {min: 3, score: 7}, {min: 4, score: 8}, {min: 6, score: 10}]
   team_track_record:
     description: "number of prior founder exits or C-level roles at notable companies among the founders"
@@ -23,8 +24,10 @@ categories:
   product_momentum:
     description: "number of distinct product releases, changelog entries or launches dated within the last 90 days that you can link (count only linkable ones; stop counting at 5)"
     metric: product_signals_90d
+    count: true
     bands: [{min: 0, score: 1}, {min: 1, score: 4}, {min: 2, score: 6}, {min: 3, score: 8}, {min: 5, score: 10}]
   news_presence:
     description: "number of distinct independent news outlets that covered the company within the last 12 months (count only linkable articles; stop counting at 10)"
     metric: news_outlets_12m
+    count: true
     bands: [{min: 0, score: 0}, {min: 1, score: 2}, {min: 2, score: 4}, {min: 3, score: 5}, {min: 5, score: 7}, {min: 8, score: 9}, {min: 10, score: 10}]

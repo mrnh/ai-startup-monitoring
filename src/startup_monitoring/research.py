@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from startup_monitoring.budget import BudgetGuard
 from startup_monitoring.config import Rubric, Settings, Startup
-from startup_monitoring.models import CATEGORIES, CompanyFacts
+from startup_monitoring.models import CATEGORIES, CompanyFacts, Fact
 
 MAX_CONTINUATIONS = 5
 
@@ -48,6 +48,23 @@ def ground_facts(cf: CompanyFacts, retrieved: set[str]) -> CompanyFacts:
                 "state": "estimated", "confidence": "low",
                 "rationale": "downgraded: cited sources were not among the retrieved search results"})
         facts.append(f)
+    return cf.model_copy(update={"facts": facts, "retrieved_urls": sorted(retrieved)})
+
+
+def apply_zero_policy(cf: CompanyFacts, rubric: Rubric) -> CompanyFacts:
+    """Count metrics: 'searched but found nothing' is an estimated 0 (low confidence), not a gap."""
+    facts = list(cf.facts)
+    index = {f.key: i for i, f in enumerate(facts)}
+    for category, rule in rubric.categories.items():
+        if not rule.count:
+            continue
+        zero = Fact(category=category, key=rule.metric, value=0, state="estimated", confidence="low",
+                    rationale="searched; no linkable evidence found (absence of evidence, not proof of absence)")
+        i = index.get(rule.metric)
+        if i is None:
+            facts.append(zero)
+        elif facts[i].state == "missing":
+            facts[i] = zero
     return cf.model_copy(update={"facts": facts})
 
 
@@ -72,6 +89,7 @@ def parse_company_facts(raw: str, slug: str) -> CompanyFacts:
 class ClaudeResearchClient:
     def __init__(self, settings: Settings, api_key: str, rubric: Rubric, sdk_client: Any | None = None):
         self._settings = settings
+        self._rubric = rubric
         self._api_key = api_key
         self._system = self._build_system_prompt(rubric)
         self._sdk = sdk_client or anthropic.Anthropic(api_key=api_key)
@@ -131,14 +149,15 @@ class ClaudeResearchClient:
         messages: list[dict] = [{
             "role": "user",
             "content": f"Research this startup: {startup.name} (website {startup.website}, "
-                       f"HQ {startup.hq}, sector {startup.sector_label}).",
+                       f"HQ {startup.hq}, sector {startup.sector_label}). Start with a web search for the company's own website "
+                       f"({startup.website}) before researching anything else, and cite pages from it.",
         }]
         last: ResearchError | None = None
         retrieved: set[str] = set()
         for _ in range(2):
             text = self._call(messages, startup.slug, guard, retrieved)
             try:
-                return ground_facts(parse_company_facts(text, startup.slug), retrieved)
+                return apply_zero_policy(ground_facts(parse_company_facts(text, startup.slug), retrieved), self._rubric)
             except ResearchError as e:
                 last = e
                 messages = messages + [

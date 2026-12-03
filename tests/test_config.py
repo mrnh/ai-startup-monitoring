@@ -61,3 +61,9 @@ def test_redefined_metrics_are_objective_and_linkable():
     assert rules["investor_quality"].metric == "institutional_investors"
     assert rules["product_momentum"].metric == "product_signals_90d"
     assert rules["news_presence"].metric == "news_outlets_12m"
+
+
+def test_only_count_metrics_have_the_zero_policy_flag():
+    rules = load_rubric(RUBRIC).categories
+    flagged = {c for c, r in rules.items() if r.count}
+    assert flagged == {"investor_quality", "product_momentum", "news_presence"}

@@ -172,3 +172,21 @@ def test_five_of_six_categories_are_ranked_four_are_not(conn):
     run_weekly(conn, startups, client, RUBRIC, SETTINGS)
     ranked = {r["slug"]: r["ranked"] for r in conn.execute("SELECT slug, ranked FROM ranking")}
     assert ranked == {"five": 1, "four": 0}
+
+
+def test_identity_passes_when_search_results_contain_the_own_domain(conn):
+    f = facts_for("alpha")
+    for fact in f.facts:
+        fact.source_urls = ["https://techcrunch.com/some-article"]
+    f.retrieved_urls = ["https://www.alpha.com/about"]
+    summary = run_weekly(conn, [st("alpha")], FakeClient({"alpha": f}), RUBRIC, SETTINGS)
+    assert (summary.ok, summary.failed) == (1, 0)
+
+
+def test_identity_unverified_reason_names_the_cited_hosts(conn):
+    f = facts_for("alpha")
+    for fact in f.facts:
+        fact.source_urls = ["https://techcrunch.com/some-article"]
+    run_weekly(conn, [st("alpha")], FakeClient({"alpha": f}), RUBRIC, SETTINGS)
+    reason = conn.execute("SELECT reason FROM company_status WHERE slug='alpha'").fetchone()[0]
+    assert "cited hosts: techcrunch.com" in reason

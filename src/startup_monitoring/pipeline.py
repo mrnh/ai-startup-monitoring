@@ -34,15 +34,23 @@ def _same_company(configured: str, resolved: str | None) -> bool:
     return bool(want and got and (got == want or got.endswith("." + want)))
 
 
-def _has_own_domain_source(configured: str, facts) -> bool:
+def _on_domain(url: str, want: str) -> bool:
+    host = _host(url)
+    return host == want or host.endswith("." + want)
+
+
+def _has_own_domain_evidence(configured: str, cf) -> bool:
+    """Evidence the research really touched the company's own site: a page on its domain among the
+    search results the tool returned, or among the sources of a reported fact."""
     want = _host(configured)
-    for f in facts:
-        if f.state == "reported":
-            for u in f.source_urls:
-                host = _host(u)
-                if host == want or host.endswith("." + want):
-                    return True
-    return False
+    if any(_on_domain(u, want) for u in cf.retrieved_urls):
+        return True
+    return any(_on_domain(u, want) for f in cf.facts if f.state == "reported" for u in f.source_urls)
+
+
+def _cited_hosts(cf) -> str:
+    hosts = sorted({_host(u) for f in cf.facts for u in f.source_urls} - {""})
+    return ", ".join(hosts[:5]) or "none"
 
 
 def run_weekly(conn: sqlite3.Connection, startups: list[Startup], client: ResearchClient,
@@ -68,9 +76,10 @@ def run_weekly(conn: sqlite3.Connection, startups: list[Startup], client: Resear
                 if not _same_company(s.website, facts.website_resolved):
                     raise ResearchError(
                         f"identity mismatch: expected {s.website}, agent resolved {facts.website_resolved}")
-                if not _has_own_domain_source(s.website, facts.facts):
+                if not _has_own_domain_evidence(s.website, facts):
                     raise ResearchError(
-                        f"identity unverified: no reported source on the configured domain {_host(s.website)}")
+                        f"identity unverified: no page on {_host(s.website)} in the search results or "
+                        f"reported sources; cited hosts: {_cited_hosts(facts)}")
                 db.save_facts(conn, run_id, s.slug, facts.facts)
                 scores[s.slug] = score_company(rubric, facts.facts)
                 db.save_scores(conn, run_id, s.slug, scores[s.slug])

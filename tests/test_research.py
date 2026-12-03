@@ -129,3 +129,39 @@ def test_fact_citing_retrieved_url_stays_reported():
     c, _ = client([resp(VALID, retrieved=["https://x.com/about/"])])
     f = c.research(STARTUP, guard()).facts[0]
     assert f.state == "reported"
+
+
+def test_retrieved_urls_are_passed_on_for_the_identity_check():
+    c, _ = client([resp(VALID, retrieved=["https://x.com/about", "https://news.example/a"])])
+    cf = c.research(STARTUP, guard())
+    assert cf.retrieved_urls == ["https://news.example/a", "https://x.com/about"]
+
+
+def test_prompt_asks_to_search_the_own_website_first():
+    c, sdk = client([resp(VALID)])
+    c.research(STARTUP, guard())
+    first = sdk.calls[0]["messages"][0]["content"]
+    assert "own website" in first and "x.com" in first
+
+
+COUNT_MISSING = VALID.replace(
+    '"facts": [', '"facts": [{"category": "news_presence", "key": "news_outlets_12m", "value": null, '
+    '"state": "missing"}, {"category": "team_track_record", "key": "founder_prior_exits", "value": null, '
+    '"state": "missing"}, ', 1)
+
+
+def test_count_metric_not_found_becomes_estimated_zero_but_others_stay_missing():
+    c, _ = client([resp(COUNT_MISSING)])
+    facts = {f.key: f for f in c.research(STARTUP, guard()).facts}
+    news = facts["news_outlets_12m"]
+    assert (news.state, news.value, news.confidence) == ("estimated", 0, "low")
+    assert "no linkable" in news.rationale
+    assert facts["founder_prior_exits"].state == "missing"
+
+
+def test_omitted_count_metric_is_added_as_estimated_zero():
+    c, _ = client([resp(VALID)])
+    facts = {f.key: f for f in c.research(STARTUP, guard()).facts}
+    for key in ("institutional_investors", "product_signals_90d", "news_outlets_12m"):
+        assert (facts[key].state, facts[key].value) == ("estimated", 0)
+    assert "founder_prior_exits" not in facts

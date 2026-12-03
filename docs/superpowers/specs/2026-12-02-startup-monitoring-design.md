@@ -111,6 +111,8 @@ History lives **inside** the database (every weekly run appended), which enables
   reliable basis, state = `missing`, **exclude and rescale**: `rescaled_total = mean(known) × 6`.
 - **Minimum coverage** (owner decision 2026-12-02, raised from my proposal of 4 after the pilot run): ≥ 5 of 6 categories must be reported/estimated to be
   ranked; otherwise the company appears in an "Insufficient data" list, unranked.
+- **Count metrics** (investors, product releases, news outlets): searched-but-found-nothing becomes an `estimated` 0 with low confidence instead of `missing` (flagged `count: true` in the rubric).
+- **Identity check:** a company passes only if a page on its configured domain appears in the search results the tool returned, or in the sources of a reported fact; failures name the cited hosts.
 - Trends compare only runs with the same `rubric_version` (scores of different rubrics are not comparable).
 
 ## 8. Dashboard (static, GitHub Pages)
