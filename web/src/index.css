@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html { background: #0b0d14; color: #e6e8ee; }
+body { margin: 0; background:
+  radial-gradient(900px 400px at 15% -10%, rgba(99,102,241,.18), transparent),
+  radial-gradient(700px 400px at 90% 0%, rgba(34,211,238,.10), transparent), #0b0d14; min-height: 100vh; }
+a { color: inherit; }
+.card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; }
+.seg-hatch { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.38) 0 3px, transparent 3px 7px); }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bar { transform-origin: left; animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .bar { animation: none; } }

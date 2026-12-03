@@ -37,8 +37,16 @@ jobs:
           ARGS=""
           if [ -n "$RUN_CAP_EUR" ]; then ARGS="--run-cap-eur $RUN_CAP_EUR"; fi
           uv run python -m startup_monitoring run --db work/startups.db $ARGS
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build web app
+        run: npm ci && npm run build
+        working-directory: web
       - name: Build site
-        run: uv run python -m startup_monitoring build --db work/startups.db --out site_out
+        run: uv run python -m startup_monitoring build --db work/startups.db --out site_out --web web/dist
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site_out

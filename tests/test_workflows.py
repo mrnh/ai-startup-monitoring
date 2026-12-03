@@ -55,3 +55,13 @@ def test_weekly_dispatch_has_optional_run_cap_input_passed_via_env():
     assert "run_cap_eur" in triggers["workflow_dispatch"]["inputs"]
     assert "${{ inputs.run_cap_eur }}" in text
     assert "run: uv run python -m startup_monitoring run --db work/startups.db ${{" not in text  # no inline injection
+
+
+def test_weekly_builds_web_app_and_publishes_it_with_data_json():
+    text = (WF / "weekly.yml").read_text()
+    assert "npm run build" in text and "--web web/dist" in text
+
+
+def test_web_ci_job_has_no_secrets():
+    text = (WF / "ci.yml").read_text()
+    assert "npm test" in text and "secrets." not in text

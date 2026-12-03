@@ -72,14 +72,14 @@ GitHub Action (cron weekly + manual dispatch, owner only)
        research agent (Claude API + web search tool)  → facts JSON (schema-validated)
   3. scoring (pure Python, rubric from config/rubric.yaml) → category scores
   4. write run + facts + scores into SQLite (append-only, keyed by run_id)
-  5. build static dashboard (Plotly HTML) → deploy to GitHub Pages
+  5. build static dashboard (React app + data.json; see 2026-12-03 dashboard design) → deploy to GitHub Pages
   6. overwrite startups.db on `data` branch (single squashed commit, force-push)
 Budget guard wraps steps 2: token + search counters, per-company and per-run caps,
 abort-and-log cleanly when exceeded.
 ```
 
 Stack (call): Python 3.12, Anthropic SDK, pydantic (schema validation), SQLite (stdlib),
-Plotly + Jinja2 (static site), pytest, uv or pip for dependencies.
+React/Vite/Tailwind static dashboard since v0.2.0, pytest, uv or pip for dependencies.
 
 ## 6. Data model (sketch; builder finalises)
 
@@ -124,7 +124,7 @@ History lives **inside** the database (every weekly run appended), which enables
 - Trend chart across runs; "Insufficient data" list.
 - Methodology page (rubric, states, caveats, "not investment advice") and run info
   (date, cost, rubric version). Footer notes the ranking compares only the listed companies.
-- Python-only: Plotly figures embedded in generated HTML, no JS app to maintain.
+- Since v0.2.0 a React app (see 2026-12-03-dashboard-react-design.md); the v0.1.0 Python-only site was replaced.
 
 ## 9. Security and cost protection
 

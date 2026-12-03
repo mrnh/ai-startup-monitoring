@@ -1,0 +1,45 @@
+import { useEffect, useState } from "react";
+import { CompanyPage } from "./components/CompanyPage";
+import { Methodology } from "./components/Methodology";
+import { RankingTable } from "./components/RankingTable";
+import { TopChart } from "./components/TopChart";
+import type { Data } from "./lib/types";
+
+function useHash() {
+  const [h, setH] = useState(location.hash || "#/");
+  useEffect(() => { const f = () => { setH(location.hash || "#/"); window.scrollTo(0, 0); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
+  return h;
+}
+
+export function App() {
+  const [data, setData] = useState<Data | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const hash = useHash();
+  useEffect(() => { fetch("./data.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(setData).catch((e) => setErr(String(e))); }, []);
+  if (err) return <p className="p-8 text-red-300">Could not load data ({err}).</p>;
+  if (!data) return <p className="p-8 text-slate-400">Loading…</p>;
+  const ageDays = data.run ? (Date.now() - Date.parse(data.run.started_at.replace(" ", "T") + "Z")) / 864e5 : null;
+  const company = hash.match(/^#\/company\/(.+)$/)?.[1];
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <a href="#/" className="no-underline"><h1 className="bg-gradient-to-r from-white to-indigo-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">Top German AI &amp; Robotics Startups</h1></a>
+          <p className="mt-1 text-slate-400">Weekly, source-backed ranking · score 0–{data.max_total}, stacked by category</p>
+        </div>
+        <nav className="text-sm text-slate-400"><a className="hover:text-white" href="#/methodology">Methodology</a></nav>
+      </header>
+      {ageDays !== null && ageDays > 10 && <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm text-amber-200">Data is {Math.floor(ageDays)} days old — the weekly run may have failed.</p>}
+      {!data.run && <p className="card p-6 text-slate-300">No research run has completed yet.</p>}
+      {company ? <CompanyPage data={data} slug={decodeURIComponent(company)} />
+        : hash === "#/methodology" ? <Methodology data={data} />
+        : data.run && <>
+          <TopChart ranked={data.ranked} categories={data.categories} maxTotal={data.max_total} />
+          <RankingTable ranked={data.ranked} categories={data.categories} />
+          {data.insufficient.length > 0 && <section className="card p-4 text-sm text-slate-300"><h2 className="mb-2 font-semibold">Insufficient data (not ranked)</h2>{data.insufficient.map((i) => <a key={i.slug} className="mr-4 underline" href={`#/company/${i.slug}`}>{i.name}</a>)}</section>}
+          {data.not_ok.length > 0 && <section className="card p-4 text-sm text-slate-400"><h2 className="mb-2 font-semibold text-slate-300">Research failed this run</h2><ul>{data.not_ok.map((n) => <li key={n.slug}>{n.name}: {n.reason ?? n.status}</li>)}</ul></section>}
+        </>}
+      <footer className="pt-4 text-xs text-slate-500">v{data.version}{data.run && <> · run {data.run.started_at.slice(0, 10)} · rubric {data.run.rubric_version} · cost €{data.run.cost_eur?.toFixed(2)}</>} · Not investment advice · compares only the listed companies</footer>
+    </div>
+  );
+}
