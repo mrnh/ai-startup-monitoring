@@ -15,6 +15,8 @@ GitHub Action (weekly cron / manual dispatch)
   3. scoring in plain Python from a versioned rubric (config/rubric.yaml)  -- the LLM never scores
   4. append run, facts, scores, ranking to SQLite (history lives inside the DB)
   5. build static dashboard (React, data.json) -> GitHub Pages
+
+Dashboard-only changes redeploy for free via `site.yml` (manual button or push to `main` touching `web/`), without running the agent.
   6. overwrite startups.db on the `data` branch (one force-pushed commit; the repo does not grow)
 A budget guard wraps step 2: per-company and per-run caps (hard cap 10 EUR per run, target 5 EUR).
 ```

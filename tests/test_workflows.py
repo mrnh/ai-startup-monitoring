@@ -65,3 +65,11 @@ def test_weekly_builds_web_app_and_publishes_it_with_data_json():
 def test_web_ci_job_has_no_secrets():
     text = (WF / "ci.yml").read_text()
     assert "npm test" in text and "secrets." not in text
+
+
+def test_site_workflow_has_no_secrets_no_agent_and_safe_triggers():
+    text, _, triggers = load("site.yml")
+    assert set(triggers) == {"workflow_dispatch", "push"}
+    assert triggers["push"]["branches"] == ["main"]
+    assert "secrets." not in text and "environment: production" not in text
+    assert "startup_monitoring run" not in text and "ANTHROPIC" not in text

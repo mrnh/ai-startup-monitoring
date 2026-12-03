@@ -1,0 +1,56 @@
+name: site
+# Rebuild and deploy the dashboard from the stored database. No agent, no API key, no cost.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "src/startup_monitoring/site/**"
+      - ".github/workflows/site.yml"
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore database from the data branch
+        run: |
+          mkdir -p work
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch --depth=1 origin data
+            git show FETCH_HEAD:startups.db > work/startups.db
+          fi
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build web app
+        run: npm ci && npm test && npm run build
+        working-directory: web
+      - name: Build site
+        run: uv run python -m startup_monitoring build --db work/startups.db --out site_out --web web/dist
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site_out
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
