@@ -1,21 +1,42 @@
 import { useState } from "react";
-import { COLORS, axisMax, label, segments, topTen } from "../lib/chart";
+import type { MouseEvent } from "react";
+import { COLORS, axisMax, label, segments, topTen, type Segment } from "../lib/chart";
 import type { Ranked } from "../lib/types";
 import { Legend } from "./Legend";
 
+interface Tip { x: number; y: number; seg: Segment; name: string }
+
+const KIND_TEXT: Record<Segment["kind"], string> = {
+  reported: "Reported", estimated: "Estimated by the agent", imputed: "No data: company average",
+};
+
 export function Bar({ item, max, animate = true }: { item: Ranked; max: number; animate?: boolean }) {
+  const [tip, setTip] = useState<Tip | null>(null);
+  const move = (e: MouseEvent, seg: Segment) => setTip({ x: e.clientX, y: e.clientY, seg, name: item.name });
   return (
-    <div className={`relative flex h-8 ${animate ? "bar" : ""}`} style={{ width: `${(item.rescaled_total / max) * 100}%` }}>
+    <>
+    <div className={`relative flex h-8 ${animate ? "bar" : ""}`} style={{ width: `${(item.rescaled_total / max) * 100}%` }} onMouseLeave={() => setTip(null)}>
       {segments(item.cells).map((s) => {
         const color = COLORS[s.category];
         const style = { width: `${(s.width / item.rescaled_total) * 100}%`,
           ...(s.kind === "imputed" ? { border: `1.5px dotted ${color}`, background: `${color}22` } : { background: color }) };
         return (
-          <div key={s.category} style={style} className={`h-full first:rounded-l-md last:rounded-r-md ${s.kind === "estimated" ? "seg-hatch" : ""}`}
-            title={`${label(s.category)}: ${s.width.toFixed(1)} pts (${s.kind === "imputed" ? "no data — company average" : s.kind})`} />
+          <div key={s.category} style={style} onMouseEnter={(e) => move(e, s)} onMouseMove={(e) => move(e, s)}
+            className={`h-full first:rounded-l-md last:rounded-r-md ${s.kind === "estimated" ? "seg-hatch" : ""}`} />
         );
       })}
     </div>
+    {tip && (
+        <div role="tooltip" className="pointer-events-none fixed z-50 w-max max-w-[16rem] rounded-xl border border-white/10 bg-[#12151f]/95 px-3 py-2 text-sm shadow-xl shadow-black/50 backdrop-blur"
+          style={{ left: Math.min(tip.x + 14, window.innerWidth - 270), top: tip.y + 16 }}>
+          <div className="flex items-center gap-2 font-medium">
+            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COLORS[tip.seg.category] }} />{label(tip.seg.category)}
+          </div>
+          <div className="mt-0.5 tabular-nums"><span className="text-lg font-semibold">{tip.seg.width.toFixed(1)}</span><span className="text-slate-400"> / 10 pts</span></div>
+          <div className="text-xs text-slate-400">{tip.name} · {KIND_TEXT[tip.seg.kind]}</div>
+        </div>
+      )}
+    </>
   );
 }
 
