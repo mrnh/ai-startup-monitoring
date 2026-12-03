@@ -43,7 +43,7 @@ export function RankingTable({ ranked, categories }: { ranked: Ranked[]; categor
                 <td className="px-3 py-2 tabular-nums">{Math.round(r.coverage * 100)}%</td>
                 {r.cells.map((c) => (
                   <td key={c.category} className={`px-3 py-2 tabular-nums ${c.imputed ? "text-slate-500 italic" : c.state === "estimated" ? "text-amber-200" : ""}`}
-                    title={c.imputed ? "No data — filled with company average" : c.state}>
+                    title={c.imputed ? "Placeholder: no reliable information found; equals the average of the other categories" : c.state}>
                     {c.imputed ? `~${c.points.toFixed(1)}` : c.score}{c.state === "estimated" ? "ᵉ" : ""}
                   </td>
                 ))}
