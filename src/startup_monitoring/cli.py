@@ -10,7 +10,7 @@ from startup_monitoring import db
 from startup_monitoring.config import load_rubric, load_settings, load_startups
 from startup_monitoring.pipeline import run_weekly
 from startup_monitoring.research import ClaudeResearchClient
-from startup_monitoring.site.build import build_site
+from startup_monitoring.site.export import build_site
 
 
 def _default_factory(api_key, settings, rubric):
@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None, client_factory: Callable = _default_fact
     build_p = sub.add_parser("build", help="build the static dashboard from the database")
     build_p.add_argument("--db", required=True, type=Path)
     build_p.add_argument("--out", required=True, type=Path)
+    build_p.add_argument("--web", type=Path, default=None, help="prebuilt web app (web/dist) to publish")
     build_p.add_argument("--config-dir", type=Path, default=Path("config"))
     args = parser.parse_args(argv)
 
@@ -54,5 +55,5 @@ def main(argv: list[str] | None = None, client_factory: Callable = _default_fact
     args.out.mkdir(parents=True, exist_ok=True)
     conn = db.connect(args.db)
     db.init_schema(conn)
-    build_site(conn, args.out, load_settings(args.config_dir / "settings.yaml").min_categories)
+    build_site(conn, args.out, load_settings(args.config_dir / "settings.yaml").min_categories, args.web)
     return 0

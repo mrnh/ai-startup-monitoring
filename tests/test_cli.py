@@ -38,10 +38,10 @@ def test_run_creates_missing_db_then_build_writes_site_without_leaking_key(tmp_p
     assert db_path.exists()
     out = tmp_path / "site"
     assert main(["build", "--db", str(db_path), "--out", str(out)]) == 0
-    assert (out / "index.html").exists()
+    assert (out / "data.json").exists()
     captured = capsys.readouterr()
     assert KEY not in captured.out + captured.err
-    assert KEY not in (out / "index.html").read_text()
+    assert KEY not in (out / "data.json").read_text()
 
 
 def test_run_where_every_company_fails_exits_1(tmp_path, monkeypatch):
