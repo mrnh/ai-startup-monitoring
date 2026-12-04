@@ -132,3 +132,13 @@ def test_cells_carry_value_unit_and_rationale_for_tooltips(conn, tmp_path):
     assert cells["product_momentum"]["rationale"] == "guessed from headcount x 100k"
     assert cells["funding_valuation"]["value"] is not None
     assert cells["news_presence"]["rationale"] is None or isinstance(cells["news_presence"]["rationale"], str)
+
+
+def test_description_exported_and_falls_back_to_earlier_run(conn, tmp_path):
+    seed(conn)
+    db.save_description(conn, 1, "alpha", "Alpha builds things.")
+    seed(conn)  # second run has no description for alpha
+    data, _ = export(conn, tmp_path)
+    alpha = next(i for i in data["ranked"] if i["slug"] == "alpha")
+    beta = next(i for i in data["ranked"] if i["slug"] == "beta")
+    assert alpha["description"] == "Alpha builds things." and beta["description"] is None

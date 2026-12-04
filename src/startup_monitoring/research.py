@@ -103,7 +103,8 @@ class ClaudeResearchClient:
         return (
             "You research one startup using web search and report facts as JSON. "
             "Reply with ONLY a JSON object: "
-            '{"website_resolved": "<official website URL you identified>", "facts": [ ... ]}.\n'
+            '{"website_resolved": "<official website URL you identified>", "description": "<1-3 sentences on what the company does '
+            'and offers, only as stated by its own site or your search results; no valuation or speculation>", "facts": [ ... ]}.\n'
             "Each fact: {category, key, value (number or null), unit, state, source_urls, confidence, rationale}.\n"
             f"Report exactly one fact per metric:\n{metrics}\n"
             'state is "reported" (found in a source: source_urls must hold >=1 URL), '

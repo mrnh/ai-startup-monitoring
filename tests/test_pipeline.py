@@ -190,3 +190,9 @@ def test_identity_unverified_reason_names_the_cited_hosts(conn):
     run_weekly(conn, [st("alpha")], FakeClient({"alpha": f}), RUBRIC, SETTINGS)
     reason = conn.execute("SELECT reason FROM company_status WHERE slug='alpha'").fetchone()[0]
     assert "cited hosts: techcrunch.com" in reason
+
+
+def test_description_is_stored_for_ok_companies(conn):
+    cf = facts_for("a").model_copy(update={"description": "Makes widgets."})
+    run_weekly(conn, [st("a")], FakeClient({"a": cf}), RUBRIC, SETTINGS)
+    assert db.latest_descriptions(conn, db.latest_run_id(conn)) == {"a": "Makes widgets."}

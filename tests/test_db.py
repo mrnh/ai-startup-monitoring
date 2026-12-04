@@ -37,3 +37,12 @@ def test_saved_fact_is_unverified_by_default(tmp_path):
     db.save_company_status(conn, rid, "x", "ok", None)
     assert conn.execute("SELECT verification_status FROM fact").fetchone()[0] == "unverified"
     assert db.latest_run_id(conn) == rid
+
+
+def test_description_saved_per_run_and_latest_one_wins(tmp_path):
+    conn = _conn(tmp_path)
+    db.save_description(conn, 1, "a", "Old text.")
+    db.save_description(conn, 2, "a", "New text.")
+    db.save_description(conn, 2, "b", None)  # nothing to store
+    assert db.latest_descriptions(conn, 2) == {"a": "New text."}
+    assert db.latest_descriptions(conn, 1) == {"a": "Old text."}

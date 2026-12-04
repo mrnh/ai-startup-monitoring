@@ -48,7 +48,17 @@ class Fact(BaseModel):
 
 
 class CompanyFacts(BaseModel):
+    @field_validator("description")
+    @classmethod
+    def _tidy_description(cls, v: str | None) -> str | None:
+        v = (v or "").strip()
+        if len(v) > 400:
+            v = v[:399].rsplit(" ", 1)[0].rstrip(",;: ") + "…"
+        return v or None
+
+
     slug: str
     website_resolved: str | None
+    description: str | None = None  # 1-3 sentences, what the company does (optional)
     facts: list[Fact]
     retrieved_urls: list[str] = []  # URLs the search tool actually returned (set by the client)

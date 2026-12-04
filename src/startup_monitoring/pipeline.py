@@ -81,6 +81,7 @@ def run_weekly(conn: sqlite3.Connection, startups: list[Startup], client: Resear
                         f"identity unverified: no page on {_host(s.website)} in the search results or "
                         f"reported sources; cited hosts: {_cited_hosts(facts)}")
                 db.save_facts(conn, run_id, s.slug, facts.facts)
+                db.save_description(conn, run_id, s.slug, facts.description)
                 scores[s.slug] = score_company(rubric, facts.facts)
                 db.save_scores(conn, run_id, s.slug, scores[s.slug])
                 db.save_company_status(conn, run_id, s.slug, "ok", None)

@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS fact(
 CREATE TABLE IF NOT EXISTS score(
   run_id INTEGER, slug TEXT, category TEXT, score INTEGER, state TEXT,
   PRIMARY KEY(run_id, slug, category));
+CREATE TABLE IF NOT EXISTS company_description(
+  run_id INTEGER, slug TEXT, description TEXT, PRIMARY KEY(run_id, slug));
 CREATE TABLE IF NOT EXISTS ranking(
   run_id INTEGER, slug TEXT, name TEXT, total INTEGER, rescaled_total REAL, coverage REAL,
   rank INTEGER, ranked INTEGER, PRIMARY KEY(run_id, slug));
@@ -80,6 +82,21 @@ def save_company_status(conn: sqlite3.Connection, run_id: int, slug: str, status
     conn.execute("INSERT OR REPLACE INTO company_status(run_id, slug, status, reason) VALUES (?,?,?,?)",
                  (run_id, slug, status, reason))
     conn.commit()
+
+
+def save_description(conn: sqlite3.Connection, run_id: int, slug: str, description: str | None) -> None:
+    if not description:
+        return
+    conn.execute("INSERT OR REPLACE INTO company_description(run_id, slug, description) VALUES (?,?,?)",
+                 (run_id, slug, description))
+    conn.commit()
+
+
+def latest_descriptions(conn: sqlite3.Connection, run_id: int) -> dict[str, str]:
+    """Most recent description per company up to and including run_id."""
+    rows = conn.execute(
+        "SELECT slug, description FROM company_description WHERE run_id<=? ORDER BY run_id", (run_id,))
+    return {r["slug"]: r["description"] for r in rows}
 
 
 def latest_run_id(conn: sqlite3.Connection) -> int | None:

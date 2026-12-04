@@ -26,6 +26,13 @@ export function CompanyPage({ data, slug }: { data: Data; slug: string }) {
           </div>
         ))}
       </section>
+      {item.description && (
+        <section className="card px-5 py-4">
+          <h2 className="mb-1 text-lg font-semibold">About</h2>
+          <p className="leading-relaxed text-slate-300">{item.description}</p>
+          <p className="mt-2 text-xs text-slate-500">Summarised by the research agent from public sources; may be incomplete.</p>
+        </section>
+      )}
       <section>
         <h2 className="mb-2 text-lg font-semibold">Facts and sources</h2>
         <div className="space-y-2">

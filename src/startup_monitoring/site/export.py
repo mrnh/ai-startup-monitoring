@@ -5,7 +5,7 @@ import shutil
 import sqlite3
 from pathlib import Path
 
-from startup_monitoring import __version__
+from startup_monitoring import __version__, db
 from startup_monitoring.config import DEFAULT_MIN_CATEGORIES
 from startup_monitoring.models import CATEGORIES
 
@@ -50,11 +50,12 @@ def _data(conn: sqlite3.Connection, min_categories: int) -> dict:
             "category": f["category"], "key": f["key"], "value": f["value"], "unit": f["unit"],
             "state": f["state"], "source_urls": json.loads(f["source_urls"] or "[]"),
             "confidence": f["confidence"], "rationale": f["rationale"]})
+    descriptions = db.latest_descriptions(conn, rid)
     for row in conn.execute(
             "SELECT k.*, s.website, s.hq, s.sector_label FROM ranking k JOIN startup s USING(slug) "
             "WHERE k.run_id=? ORDER BY k.ranked DESC, k.rank, k.name", (rid,)):
         item = {"slug": row["slug"], "name": row["name"], "website": row["website"], "hq": row["hq"],
-                "sector": row["sector_label"], "rank": row["rank"], "total": row["total"],
+                "sector": row["sector_label"], "description": descriptions.get(row["slug"]), "rank": row["rank"], "total": row["total"],
                 "rescaled_total": row["rescaled_total"], "coverage": row["coverage"],
                 "cells": _cells(scores.get(row["slug"], {}), data["facts"].get(row["slug"], []))}
         data["ranked" if row["ranked"] else "insufficient"].append(item)

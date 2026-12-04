@@ -165,3 +165,18 @@ def test_omitted_count_metric_is_added_as_estimated_zero():
     for key in ("institutional_investors", "product_signals_90d", "news_outlets_12m"):
         assert (facts[key].state, facts[key].value) == ("estimated", 0)
     assert "founder_prior_exits" not in facts
+
+
+def test_description_is_parsed_trimmed_and_capped():
+    raw = VALID.replace('{"website_resolved"', '{"description": "  ' + "Builds robots. " * 60 + '", "website_resolved"', 1)
+    cf = parse_company_facts(raw, "x")
+    assert cf.description and not cf.description.startswith(" ") and len(cf.description) <= 400
+
+
+def test_description_is_optional():
+    assert parse_company_facts(VALID, "x").description is None
+
+
+def test_system_prompt_asks_for_a_short_factual_description():
+    c, _ = client([resp(VALID)])
+    assert '"description"' in c._system and "what the company does" in c._system
