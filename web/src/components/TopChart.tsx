@@ -53,15 +53,15 @@ export function TopChart({ ranked, categories, maxTotal }: { ranked: Ranked[]; c
     <section className="card p-5 sm:p-7">
       <div className="space-y-2.5">
         {top.map((item, i) => (
-          <a key={item.slug} href={`#/company/${item.slug}`} onMouseEnter={() => setHover(item.slug)} onMouseLeave={() => setHover(null)}
-            className={`grid grid-cols-[1.5rem_1fr_3.2rem] sm:grid-cols-[2rem_12rem_1fr_3.6rem] items-center gap-2 sm:gap-3 rounded-lg px-2 py-1 no-underline transition-colors ${hover === item.slug ? "bg-white/5" : ""}`}>
+          <div key={item.slug} onMouseEnter={() => setHover(item.slug)} onMouseLeave={() => setHover(null)}
+            className={`grid grid-cols-[1.5rem_1fr_3.2rem] sm:grid-cols-[2rem_12rem_1fr_3.6rem] items-center gap-2 sm:gap-3 rounded-lg px-2 py-1 transition-colors ${hover === item.slug ? "bg-white/5" : ""}`}>
             <span className="text-slate-500 tabular-nums text-sm">{i + 1}</span>
-            <span className="truncate font-medium">{item.name}</span>
+            <a href={`#/company/${item.slug}`} className="truncate font-medium no-underline hover:text-indigo-300 hover:underline">{item.name}</a>
             <div className="order-4 col-span-3 sm:order-3 sm:col-span-1">
               <Bar item={item} max={max} />
             </div>
             <span className="order-3 text-right font-semibold tabular-nums sm:order-4">{item.rescaled_total.toFixed(1)}</span>
-          </a>
+          </div>
         ))}
       </div>
       <div className="mt-1 hidden grid-cols-[2rem_12rem_1fr_3.6rem] gap-3 px-2 text-xs text-slate-500 sm:grid">
