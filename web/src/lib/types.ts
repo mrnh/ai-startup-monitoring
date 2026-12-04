@@ -1,5 +1,6 @@
 export type State = "reported" | "estimated" | "missing";
-export interface Cell { category: string; score: number | null; state: State; imputed: boolean; points: number }
+export interface Cell { category: string; score: number | null; state: State; imputed: boolean; points: number;
+  value?: string | null; unit?: string | null; rationale?: string | null }
 export interface Ranked {
   slug: string; name: string; website: string; hq: string; sector: string; rank: number | null;
   total: number; rescaled_total: number; coverage: number; cells: Cell[];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisMax, safeUrl, segments, topTen } from "./chart";
+import { axisMax, briefReason, formatInput, safeUrl, segments, topTen } from "./chart";
 import type { Cell, Ranked } from "./types";
 
 const cell = (category: string, points: number, o: Partial<Cell> = {}): Cell =>
@@ -36,5 +36,26 @@ describe("safeUrl", () => {
     expect(safeUrl("https://a.com/x")).toBe("https://a.com/x");
     expect(safeUrl("javascript:alert(1)")).toBeNull();
     expect(safeUrl("nonsense")).toBeNull();
+  });
+});
+describe("briefReason", () => {
+  it("keeps the first two sentences", () => {
+    expect(briefReason("One. Two! Three.")).toBe("One. Two!");
+  });
+  it("truncates long text at a word boundary with an ellipsis", () => {
+    const out = briefReason("word ".repeat(100), 50);
+    expect(out.length).toBeLessThanOrEqual(51);
+    expect(out.endsWith("…")).toBe(true);
+  });
+  it("handles empty input", () => {
+    expect(briefReason(null)).toBe("");
+    expect(briefReason("")).toBe("");
+  });
+});
+describe("formatInput", () => {
+  it("formats value and unit", () => {
+    expect(formatInput("402.0", "EUR_m")).toBe("402 EUR m");
+    expect(formatInput(null, "x")).toBe("");
+    expect(formatInput("high", null)).toBe("high");
   });
 });

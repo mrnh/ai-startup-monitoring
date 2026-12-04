@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { MouseEvent } from "react";
-import { COLORS, axisMax, label, segments, topTen, type Segment } from "../lib/chart";
-import type { Ranked } from "../lib/types";
+import { COLORS, axisMax, briefReason, formatInput, label, segments, topTen, type Segment } from "../lib/chart";
+import type { Cell, Ranked } from "../lib/types";
 import { Legend } from "./Legend";
 
-interface Tip { x: number; y: number; seg: Segment; name: string }
+interface Tip { x: number; y: number; seg: Segment; name: string; cell: Cell | undefined }
 
 const KIND_TEXT: Record<Segment["kind"], string> = {
   reported: "Reported", estimated: "Estimated by the agent", imputed: "Placeholder",
@@ -12,7 +12,7 @@ const KIND_TEXT: Record<Segment["kind"], string> = {
 
 export function Bar({ item, max, animate = true }: { item: Ranked; max: number; animate?: boolean }) {
   const [tip, setTip] = useState<Tip | null>(null);
-  const move = (e: MouseEvent, seg: Segment) => setTip({ x: e.clientX, y: e.clientY, seg, name: item.name });
+  const move = (e: MouseEvent, seg: Segment) => setTip({ x: e.clientX, y: e.clientY, seg, name: item.name, cell: item.cells.find((c) => c.category === seg.category) });
   return (
     <>
     <div className={`relative flex h-8 ${animate ? "bar" : ""}`} style={{ width: `${(item.rescaled_total / max) * 100}%` }} onMouseLeave={() => setTip(null)}>
@@ -27,8 +27,8 @@ export function Bar({ item, max, animate = true }: { item: Ranked; max: number; 
       })}
     </div>
     {tip && (
-        <div role="tooltip" className="pointer-events-none fixed z-50 w-max max-w-[18rem] rounded-xl border border-white/10 bg-[#12151f]/95 px-3 py-2 text-sm shadow-xl shadow-black/50 backdrop-blur"
-          style={{ left: Math.min(tip.x + 14, window.innerWidth - 300), top: tip.y + 16 }}>
+        <div role="tooltip" className="pointer-events-none fixed z-50 w-max max-w-[22rem] rounded-xl border border-white/10 bg-[#12151f]/95 px-3 py-2 text-sm shadow-xl shadow-black/50 backdrop-blur"
+          style={{ left: Math.min(tip.x + 14, window.innerWidth - 360), top: tip.y + 16 }}>
           <div className="flex items-center gap-2 font-medium">
             <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COLORS[tip.seg.category] }} />{label(tip.seg.category)}
           </div>
@@ -38,6 +38,12 @@ export function Bar({ item, max, animate = true }: { item: Ranked; max: number; 
               ? `The agent could not find reliable information about ${tip.name} in this category. This value is a placeholder that equals the average score across its other categories.`
               : `${tip.name} · ${KIND_TEXT[tip.seg.kind]}`}
           </div>
+          {tip.seg.kind !== "imputed" && formatInput(tip.cell?.value, tip.cell?.unit) && (
+            <div className="mt-1.5 text-xs text-slate-300">Finding: <span className="tabular-nums">{formatInput(tip.cell?.value, tip.cell?.unit)}</span></div>
+          )}
+          {briefReason(tip.cell?.rationale) && (
+            <p className="mt-1 border-t border-white/10 pt-1.5 text-xs leading-snug text-slate-300">{briefReason(tip.cell?.rationale)}</p>
+          )}
         </div>
       )}
     </>

@@ -122,3 +122,13 @@ def test_web_dist_is_copied_next_to_data_json(conn, tmp_path):
     (dist / "assets" / "a.js").write_text("x")
     _, out = export(conn, tmp_path, web_dist=dist)
     assert (out / "index.html").exists() and (out / "assets" / "a.js").exists()
+
+
+def test_cells_carry_value_unit_and_rationale_for_tooltips(conn, tmp_path):
+    seed(conn)
+    data, _ = export(conn, tmp_path)
+    alpha = next(i for i in data["ranked"] if i["slug"] == "alpha")
+    cells = {c["category"]: c for c in alpha["cells"]}
+    assert cells["product_momentum"]["rationale"] == "guessed from headcount x 100k"
+    assert cells["funding_valuation"]["value"] is not None
+    assert cells["news_presence"]["rationale"] is None or isinstance(cells["news_presence"]["rationale"], str)

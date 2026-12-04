@@ -38,3 +38,19 @@ export const COLORS: Record<string, string> = {
   funding_valuation: "#6366f1", headcount_growth: "#22d3ee", investor_quality: "#a78bfa",
   team_track_record: "#f472b6", product_momentum: "#34d399", news_presence: "#fbbf24",
 };
+
+/** First two sentences of the agent's rationale, capped at ~240 characters (cut at a word boundary). */
+export function briefReason(text: string | null | undefined, maxLen = 240): string {
+  if (!text) return "";
+  const sentences = text.trim().split(/(?<=[.!?])\s+/).slice(0, 2).join(" ");
+  if (sentences.length <= maxLen) return sentences;
+  return sentences.slice(0, maxLen).replace(/\s+\S*$/, "") + "…";
+}
+
+/** "402.0" + "EUR_m" -> "402 EUR m" */
+export function formatInput(value: string | null | undefined, unit: string | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "";
+  const n = Number(value);
+  const v = Number.isFinite(n) ? String(Math.round(n * 100) / 100) : value;
+  return `${v} ${(unit ?? "").replace(/_/g, " ")}`.trim();
+}

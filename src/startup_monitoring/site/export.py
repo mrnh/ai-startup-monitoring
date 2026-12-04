@@ -10,17 +10,22 @@ from startup_monitoring.config import DEFAULT_MIN_CATEGORIES
 from startup_monitoring.models import CATEGORIES
 
 
-def _cells(scores: dict[str, dict]) -> list[dict]:
+def _cells(scores: dict[str, dict], facts: list[dict]) -> list[dict]:
     """Per-category points. Missing categories are imputed with the mean of the known ones,
     so the points always add up to the stored rescaled total (display only)."""
     known = [scores[c]["score"] for c in CATEGORIES if c in scores and scores[c]["score"] is not None]
     mean = sum(known) / len(known) if known else 0.0
+    by_cat: dict[str, dict] = {}
+    for f in facts:
+        by_cat.setdefault(f["category"], f)
     cells = []
     for c in CATEGORIES:
         s = scores.get(c, {"score": None, "state": "missing"})
         imputed = s["score"] is None
         cells.append({"category": c, "score": s["score"], "state": "missing" if imputed else s["state"],
-                      "imputed": imputed, "points": mean if imputed else float(s["score"])})
+                      "imputed": imputed, "points": mean if imputed else float(s["score"]),
+                      "value": by_cat.get(c, {}).get("value"), "unit": by_cat.get(c, {}).get("unit"),
+                      "rationale": by_cat.get(c, {}).get("rationale")})
     return cells
 
 
@@ -51,7 +56,7 @@ def _data(conn: sqlite3.Connection, min_categories: int) -> dict:
         item = {"slug": row["slug"], "name": row["name"], "website": row["website"], "hq": row["hq"],
                 "sector": row["sector_label"], "rank": row["rank"], "total": row["total"],
                 "rescaled_total": row["rescaled_total"], "coverage": row["coverage"],
-                "cells": _cells(scores.get(row["slug"], {}))}
+                "cells": _cells(scores.get(row["slug"], {}), data["facts"].get(row["slug"], []))}
         data["ranked" if row["ranked"] else "insufficient"].append(item)
     data["not_ok"] = [dict(r) for r in conn.execute(
         "SELECT c.slug, s.name, c.status, c.reason FROM company_status c JOIN startup s USING(slug) "
