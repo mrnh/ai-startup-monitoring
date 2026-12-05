@@ -5,29 +5,32 @@ import type { Weights } from "../lib/weights";
 
 interface Props {
   categories: string[]; weights: Weights; custom: boolean;
-  onChange: (category: string, value: number) => void; onReset: () => void;
+  onMove: (left: string, right: string, newLeftWeight: number) => void; onReset: () => void;
 }
 
-/** A 100% bar: drag a segment sideways (or use the arrow keys) to change its weight; the others rebalance. */
-export function WeightBar({ categories, weights, custom, onChange, onReset }: Props) {
+/** A 100% bar. Drag the handle between two neighbouring categories (or use the arrow keys):
+ *  the left one gains what the right one loses, all other weights stay put. */
+export function WeightBar({ categories, weights, custom, onMove, onReset }: Props) {
   const barRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ category: string; startX: number; startWeight: number } | null>(null);
+  const drag = useRef<{ index: number; startX: number; startLeft: number } | null>(null);
 
-  const down = (e: PointerEvent<HTMLDivElement>, category: string) => {
+  const down = (e: PointerEvent<HTMLDivElement>, index: number) => {
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { category, startX: e.clientX, startWeight: weights[category] };
+    drag.current = { index, startX: e.clientX, startLeft: weights[categories[index]] };
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current, width = barRef.current?.getBoundingClientRect().width;
-    if (d && width) onChange(d.category, d.startWeight + (e.clientX - d.startX) / width);
+    if (d && width) onMove(categories[d.index], categories[d.index + 1], d.startLeft + (e.clientX - d.startX) / width);
   };
   const up = () => { drag.current = null; };
-  const key = (e: KeyboardEvent<HTMLDivElement>, category: string) => {
+  const key = (e: KeyboardEvent<HTMLDivElement>, index: number) => {
     const step = e.shiftKey ? 0.05 : 0.01;
-    if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); onChange(category, weights[category] + step); }
-    if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); onChange(category, weights[category] - step); }
+    const l = categories[index], r = categories[index + 1];
+    if (e.key === "ArrowRight") { e.preventDefault(); onMove(l, r, weights[l] + step); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); onMove(l, r, weights[l] - step); }
   };
 
+  let cumulative = 0;
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -36,19 +39,30 @@ export function WeightBar({ categories, weights, custom, onChange, onReset }: Pr
           {custom
             ? <><span className="rounded bg-indigo-500/20 px-2 py-0.5 text-indigo-200">Custom weights</span>
                 <button onClick={onReset} className="rounded border border-white/15 px-2 py-0.5 text-slate-200 hover:bg-white/10">Reset to equal</button></>
-            : <span className="text-slate-400">Equal weights (official ranking) · drag a segment sideways to change it</span>}
+            : <span className="text-slate-400">Equal weights (official ranking) · drag a handle between two categories to shift weight</span>}
         </div>
       </div>
-      <div ref={barRef} className="flex h-14 select-none overflow-hidden rounded-lg">
-        {categories.map((c) => {
-          const pct = Math.round(weights[c] * 100);
-          return (
-            <div key={c} role="slider" tabIndex={0} aria-label={`Weight of ${label(c)}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}
-              onPointerDown={(e) => down(e, c)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => key(e, c)}
-              style={{ width: `${weights[c] * 100}%`, background: COLORS[c], touchAction: "none" }}
-              className="relative flex min-w-0 cursor-ew-resize flex-col items-center justify-center border-r border-black/30 text-[#0b0d14] outline-none last:border-r-0 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset">
-              <span className="text-sm font-bold tabular-nums">{pct}%</span>
+      <div ref={barRef} className="relative">
+        <div className="flex h-14 select-none overflow-hidden rounded-lg">
+          {categories.map((c) => (
+            <div key={c} style={{ width: `${weights[c] * 100}%`, background: COLORS[c] }}
+              className="flex min-w-0 flex-col items-center justify-center border-r border-black/30 text-[#0b0d14] last:border-r-0">
+              <span className="text-sm font-bold tabular-nums">{Math.round(weights[c] * 100)}%</span>
               <span className="hidden max-w-full truncate px-1 text-[10px] font-medium opacity-80 sm:block">{label(c)}</span>
+            </div>
+          ))}
+        </div>
+        {categories.slice(0, -1).map((c, i) => {
+          cumulative += weights[c];
+          const next = categories[i + 1];
+          return (
+            <div key={c} role="slider" tabIndex={0} aria-label={`Boundary between ${label(c)} and ${label(next)}`}
+              aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(weights[c] * 100)}
+              aria-valuetext={`${label(c)} ${Math.round(weights[c] * 100)}%, ${label(next)} ${Math.round(weights[next] * 100)}%`}
+              onPointerDown={(e) => down(e, i)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={(e) => key(e, i)}
+              style={{ left: `${cumulative * 100}%`, touchAction: "none" }}
+              className="group absolute top-0 flex h-14 w-5 -translate-x-1/2 cursor-ew-resize items-center justify-center outline-none">
+              <span className="h-8 w-1.5 rounded-full bg-white/90 shadow ring-1 ring-black/40 transition-transform group-hover:scale-y-110 group-focus-visible:ring-2 group-focus-visible:ring-white" />
             </div>
           );
         })}

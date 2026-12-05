@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { equalWeights, isDefault, reweight, setWeight, weightedTotal } from "./weights";
+import { equalWeights, isDefault, moveBoundary, reweight, weightedTotal } from "./weights";
 import { segments } from "./chart";
 import type { Cell, Ranked } from "./types";
 
@@ -9,24 +9,17 @@ const cells = (pts: number[]): Cell[] => pts.map((p, i) => ({ category: CATS[i],
 const co = (name: string, pts: number[]): Ranked =>
   ({ slug: name, name, website: "", hq: "", sector: "", rank: 0, total: 0, rescaled_total: 0, coverage: 1, cells: cells(pts) });
 
-describe("setWeight", () => {
-  it("keeps the sum at 1 and scales the others proportionally", () => {
-    const w = setWeight({ a: 0.4, b: 0.3, c: 0.2, d: 0.1 }, "a", 0.7);
+describe("moveBoundary", () => {
+  it("only changes the two neighbours and keeps their sum", () => {
+    const w = moveBoundary({ a: 0.4, b: 0.3, c: 0.2, d: 0.1 }, "b", "c", 0.4);
+    expect(w).toEqual({ a: 0.4, b: 0.4, c: expect.closeTo(0.1), d: 0.1 });
     expect(sum(w)).toBeCloseTo(1);
-    expect(w.a).toBeCloseTo(0.7);
-    expect(w.b / w.c).toBeCloseTo(1.5);
-    expect(w.c / w.d).toBeCloseTo(2);
   });
-  it("clamps to 0..1; 100% drives the others to 0", () => {
-    const w = setWeight(equalWeights(CATS), "a", 5);
-    expect(w.a).toBe(1);
+  it("clamps at 0 and at the pair sum", () => {
+    const w = moveBoundary(equalWeights(CATS), "a", "b", 5);
+    expect(w.a).toBeCloseTo(0.5);
     expect(w.b).toBeCloseTo(0);
-    expect(sum(setWeight(equalWeights(CATS), "a", -1))).toBeCloseTo(1);
-  });
-  it("spreads equally when all others were 0", () => {
-    const w = setWeight({ a: 1, b: 0, c: 0, d: 0 }, "a", 0.4);
-    expect(w.b).toBeCloseTo(0.2);
-    expect(sum(w)).toBeCloseTo(1);
+    expect(moveBoundary(equalWeights(CATS), "a", "b", -1).a).toBe(0);
   });
 });
 describe("weightedTotal / reweight", () => {
@@ -37,18 +30,18 @@ describe("weightedTotal / reweight", () => {
     const x = co("x", [10, 0, 0, 0]);
     const y = co("y", [0, 8, 8, 8]);
     expect(reweight([x, y], equalWeights(CATS)).map((r) => r.name)).toEqual(["y", "x"]);
-    const heavyA = setWeight(equalWeights(CATS), "a", 0.97);
+    const heavyA = { a: 0.97, b: 0.01, c: 0.01, d: 0.01 };
     const out = reweight([x, y], heavyA);
     expect(out.map((r) => [r.name, r.rank])).toEqual([["x", 1], ["y", 2]]);
   });
   it("isDefault detects equal weights", () => {
     expect(isDefault(equalWeights(CATS))).toBe(true);
-    expect(isDefault(setWeight(equalWeights(CATS), "a", 0.5))).toBe(false);
+    expect(isDefault(moveBoundary(equalWeights(CATS), "a", "b", 0.4))).toBe(false);
   });
 });
 describe("segments with weights", () => {
   it("scales widths by weight and keeps raw points", () => {
-    const w = setWeight(equalWeights(CATS), "a", 0.7);
+    const w = { a: 0.7, b: 0.1, c: 0.1, d: 0.1 };
     const s = segments(cells([10, 10, 10, 10]), w);
     expect(s[0].width).toBeCloseTo(28);
     expect(s[0].points).toBe(10);

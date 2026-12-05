@@ -3,8 +3,6 @@ import type { Cell, Ranked } from "./types";
 /** Category weights as fractions that add up to 1. */
 export type Weights = Record<string, number>;
 
-const EPS = 1e-9;
-
 export function equalWeights(categories: string[]): Weights {
   return Object.fromEntries(categories.map((c) => [c, 1 / categories.length]));
 }
@@ -14,17 +12,11 @@ export function isDefault(weights: Weights): boolean {
   return values.every((v) => Math.abs(v - 1 / values.length) < 1e-6);
 }
 
-/** Set one weight; the others are scaled proportionally so everything still adds up to 1. */
-export function setWeight(weights: Weights, category: string, value: number): Weights {
-  const v = Math.min(1, Math.max(0, value));
-  const others = Object.keys(weights).filter((c) => c !== category);
-  const otherSum = others.reduce((s, c) => s + weights[c], 0);
-  const remaining = 1 - v;
-  const next: Weights = { [category]: v };
-  for (const c of others) {
-    next[c] = otherSum < EPS ? (others.length ? remaining / others.length : 0) : (weights[c] / otherSum) * remaining;
-  }
-  return Object.fromEntries(Object.keys(weights).map((c) => [c, next[c]]));
+/** Move the boundary between two neighbouring categories: one gains what the other loses, all others stay. */
+export function moveBoundary(weights: Weights, left: string, right: string, newLeft: number): Weights {
+  const pair = weights[left] + weights[right];
+  const l = Math.min(pair, Math.max(0, newLeft));
+  return { ...weights, [left]: l, [right]: pair - l };
 }
 
 /** Score on the same 0..(10 × categories) scale as the stored ranking: equal weights give the stored score. */
