@@ -4,6 +4,7 @@ import { Methodology } from "./components/Methodology";
 import { RankingTable } from "./components/RankingTable";
 import { TopChart } from "./components/TopChart";
 import type { Data } from "./lib/types";
+import { equalWeights, reweight, type Weights } from "./lib/weights";
 
 function useHash() {
   const [h, setH] = useState(location.hash || "#/");
@@ -15,9 +16,12 @@ export function App() {
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const hash = useHash();
+  const [custom, setCustom] = useState<Weights | null>(null);
   useEffect(() => { fetch("./data.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(setData).catch((e) => setErr(String(e))); }, []);
   if (err) return <p className="p-8 text-red-300">Could not load data ({err}).</p>;
   if (!data) return <p className="p-8 text-slate-400">Loading…</p>;
+  const weights = custom ?? equalWeights(data.categories);
+  const view = custom ? reweight(data.ranked, custom) : data.ranked;
   const ageDays = data.run ? (Date.now() - Date.parse(data.run.started_at.replace(" ", "T") + "Z")) / 864e5 : null;
   const company = hash.match(/^#\/company\/(.+)$/)?.[1];
   return (
@@ -34,8 +38,8 @@ export function App() {
       {company ? <CompanyPage data={data} slug={decodeURIComponent(company)} />
         : hash === "#/methodology" ? <Methodology data={data} />
         : data.run && <>
-          <TopChart ranked={data.ranked} categories={data.categories} maxTotal={data.max_total} />
-          <RankingTable ranked={data.ranked} categories={data.categories} />
+          <TopChart ranked={view} categories={data.categories} maxTotal={data.max_total} weights={weights} onWeights={setCustom} />
+          <RankingTable ranked={view} categories={data.categories} custom={!!custom} />
           {data.insufficient.length > 0 && <section className="card p-4 text-sm text-slate-300"><h2 className="mb-2 font-semibold">Insufficient data (not ranked)</h2>{data.insufficient.map((i) => <a key={i.slug} className="mr-4 underline" href={`#/company/${i.slug}`}>{i.name}</a>)}</section>}
           {data.not_ok.length > 0 && <section className="card p-4 text-sm text-slate-400"><h2 className="mb-2 font-semibold text-slate-300">Research failed this run</h2><ul>{data.not_ok.map((n) => <li key={n.slug}>{n.name}: {n.reason ?? n.status}</li>)}</ul></section>}
         </>}

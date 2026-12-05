@@ -1,15 +1,17 @@
 import type { Cell, Ranked } from "./types";
 
 export type Kind = "reported" | "estimated" | "imputed";
-export interface Segment { category: string; start: number; width: number; kind: Kind }
+export interface Segment { category: string; start: number; width: number; points: number; kind: Kind }
 
-/** Stack the category points of one company into consecutive segments (in score points). */
-export function segments(cells: Cell[]): Segment[] {
+/** Stack the category contributions of one company into consecutive segments (in score points).
+ *  With weights, a segment's width is its weighted contribution; `points` stays the raw category score. */
+export function segments(cells: Cell[], weights?: Record<string, number>): Segment[] {
   let start = 0;
   return cells.map((c) => {
     const kind: Kind = c.imputed ? "imputed" : c.state === "estimated" ? "estimated" : "reported";
-    const seg = { category: c.category, start, width: c.points, kind };
-    start += c.points;
+    const width = weights ? (weights[c.category] ?? 0) * cells.length * c.points : c.points;
+    const seg = { category: c.category, start, width, points: c.points, kind };
+    start += width;
     return seg;
   });
 }

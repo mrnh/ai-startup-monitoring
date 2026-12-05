@@ -4,7 +4,7 @@ import type { Ranked } from "../lib/types";
 
 type Key = "rank" | "name" | "rescaled_total" | "coverage";
 
-export function RankingTable({ ranked, categories }: { ranked: Ranked[]; categories: string[] }) {
+export function RankingTable({ ranked, categories, custom = false }: { ranked: Ranked[]; categories: string[]; custom?: boolean }) {
   const [key, setKey] = useState<Key>("rank");
   const [asc, setAsc] = useState(true);
   const [q, setQ] = useState("");
@@ -24,7 +24,7 @@ export function RankingTable({ ranked, categories }: { ranked: Ranked[]; categor
   return (
     <section className="card overflow-hidden">
       <div className="flex items-center justify-between gap-3 p-4">
-        <h2 className="text-lg font-semibold">All ranked companies ({ranked.length})</h2>
+        <h2 className="text-lg font-semibold">All ranked companies ({ranked.length}){custom && <span className="ml-2 rounded bg-indigo-500/20 px-2 py-0.5 text-xs font-normal text-indigo-200">custom weights</span>}</h2>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name…" aria-label="Filter by name"
           className="w-44 rounded-lg border border-white/10 bg-black/30 px-3 py-1.5 text-sm outline-none focus:border-indigo-400" />
       </div>

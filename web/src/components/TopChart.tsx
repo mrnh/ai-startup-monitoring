@@ -3,6 +3,8 @@ import type { MouseEvent } from "react";
 import { COLORS, axisMax, briefReason, formatInput, label, segments, topTen, type Segment } from "../lib/chart";
 import type { Cell, Ranked } from "../lib/types";
 import { Legend } from "./Legend";
+import { WeightBar } from "./WeightBar";
+import { isDefault, setWeight, type Weights } from "../lib/weights";
 
 interface Tip { x: number; y: number; seg: Segment; name: string; cell: Cell | undefined }
 
@@ -10,15 +12,18 @@ const KIND_TEXT: Record<Segment["kind"], string> = {
   reported: "Reported", estimated: "Estimated by the agent", imputed: "Placeholder",
 };
 
-export function Bar({ item, max, animate = true }: { item: Ranked; max: number; animate?: boolean }) {
+export function Bar({ item, max, animate = true, weights }: { item: Ranked; max: number; animate?: boolean; weights?: Weights }) {
   const [tip, setTip] = useState<Tip | null>(null);
   const move = (e: MouseEvent, seg: Segment) => setTip({ x: e.clientX, y: e.clientY, seg, name: item.name, cell: item.cells.find((c) => c.category === seg.category) });
+  const segs = segments(item.cells, weights);
+  const total = segs.reduce((t, x) => t + x.width, 0);
+  const custom = !!weights && !isDefault(weights);
   return (
     <>
-    <div className={`relative flex h-8 ${animate ? "bar" : ""}`} style={{ width: `${(item.rescaled_total / max) * 100}%` }} onMouseLeave={() => setTip(null)}>
-      {segments(item.cells).map((s) => {
+    <div className={`relative flex h-8 ${animate ? "bar" : ""}`} style={{ width: `${(total / max) * 100}%` }} onMouseLeave={() => setTip(null)}>
+      {segs.map((s) => {
         const color = COLORS[s.category];
-        const style = { width: `${(s.width / item.rescaled_total) * 100}%`,
+        const style = { width: `${total > 0 ? (s.width / total) * 100 : 0}%`,
           ...(s.kind === "imputed" ? { border: `1.5px dotted ${color}`, background: `${color}22` } : { background: color }) };
         return (
           <div key={s.category} style={style} onMouseEnter={(e) => move(e, s)} onMouseMove={(e) => move(e, s)}
@@ -32,7 +37,10 @@ export function Bar({ item, max, animate = true }: { item: Ranked; max: number; 
           <div className="flex items-center gap-2 font-medium">
             <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COLORS[tip.seg.category] }} />{label(tip.seg.category)}
           </div>
-          <div className="mt-0.5 tabular-nums"><span className="text-lg font-semibold">{tip.seg.width.toFixed(1)}</span><span className="text-slate-400"> / 10 pts</span></div>
+          <div className="mt-0.5 tabular-nums"><span className="text-lg font-semibold">{tip.seg.points.toFixed(1)}</span><span className="text-slate-400"> / 10 pts</span></div>
+          {custom && weights && (
+            <div className="text-xs text-indigo-300">Weight {Math.round(weights[tip.seg.category] * 100)}% → adds {tip.seg.width.toFixed(1)} to the score</div>
+          )}
           <div className="text-xs text-slate-400">
             {tip.seg.kind === "imputed"
               ? `The agent could not find reliable information about ${tip.name} in this category. This value is a placeholder that equals the average score across its other categories.`
@@ -50,11 +58,13 @@ export function Bar({ item, max, animate = true }: { item: Ranked; max: number; 
   );
 }
 
-export function TopChart({ ranked, categories, maxTotal }: { ranked: Ranked[]; categories: string[]; maxTotal: number }) {
+export function TopChart({ ranked, categories, maxTotal, weights, onWeights }:
+  { ranked: Ranked[]; categories: string[]; maxTotal: number; weights: Weights; onWeights: (w: Weights | null) => void }) {
   const [hover, setHover] = useState<string | null>(null);
   const top = topTen(ranked);
   if (!top.length) return <p className="text-slate-400">No ranked companies yet.</p>;
   const max = axisMax(top);
+  const custom = !isDefault(weights);
   return (
     <section className="card p-5 sm:p-7">
       <div className="space-y-2.5">
@@ -64,9 +74,11 @@ export function TopChart({ ranked, categories, maxTotal }: { ranked: Ranked[]; c
             <span className="text-slate-500 tabular-nums text-sm">{i + 1}</span>
             <a href={`#/company/${item.slug}`} className="truncate font-medium no-underline hover:text-indigo-300 hover:underline">{item.name}</a>
             <div className="order-4 col-span-3 sm:order-3 sm:col-span-1">
-              <Bar item={item} max={max} />
+              <Bar item={item} max={max} weights={weights} />
             </div>
-            <span className="order-3 text-right font-semibold tabular-nums sm:order-4">{item.rescaled_total.toFixed(1)}</span>
+            <span className="order-3 text-right font-semibold tabular-nums sm:order-4">{item.rescaled_total.toFixed(1)}
+              {custom && item.cells.some((c) => c.imputed && weights[c.category] > 1 / categories.length + 0.005) && (
+                <span className="ml-0.5 text-amber-300" title="A placeholder value (no data) counts more than usual in this score">⚠</span>)}</span>
           </div>
         ))}
       </div>
@@ -75,7 +87,11 @@ export function TopChart({ ranked, categories, maxTotal }: { ranked: Ranked[]; c
         <div className="flex justify-between"><span>0</span><span>{max / 2}</span><span>{max} pts</span></div>
         <span />
       </div>
-      <div className="mt-6 border-t border-white/10 pt-5"><Legend categories={categories} /></div>
+      <div className="mt-6 border-t border-white/10 pt-5">
+        <WeightBar categories={categories} weights={weights} custom={custom}
+          onChange={(c, v) => onWeights(setWeight(weights, c, v))} onReset={() => onWeights(null)} />
+      </div>
+      <div className="mt-5 border-t border-white/10 pt-5"><Legend categories={categories} /></div>
     </section>
   );
 }
