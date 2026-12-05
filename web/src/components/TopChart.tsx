@@ -3,7 +3,7 @@ import type { MouseEvent } from "react";
 import { COLORS, axisMax, briefReason, formatInput, label, segments, topTen, type Segment } from "../lib/chart";
 import type { Cell, Ranked } from "../lib/types";
 import { Legend } from "./Legend";
-import { WeightBar } from "./WeightBar";
+import { WeightRing } from "./WeightRing";
 import { isDefault, moveBoundary, type Weights } from "../lib/weights";
 
 interface Tip { x: number; y: number; seg: Segment; name: string; cell: Cell | undefined }
@@ -88,7 +88,7 @@ export function TopChart({ ranked, categories, maxTotal, weights, onWeights }:
         <span />
       </div>
       <div className="mt-6 border-t border-white/10 pt-5">
-        <WeightBar categories={categories} weights={weights} custom={custom}
+        <WeightRing categories={categories} weights={weights} custom={custom}
           onMove={(l, r, v) => onWeights(moveBoundary(weights, l, r, v))} onReset={() => onWeights(null)} />
       </div>
       <div className="mt-5 border-t border-white/10 pt-5"><Legend categories={categories} /></div>
