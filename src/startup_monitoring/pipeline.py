@@ -22,8 +22,9 @@ class RunSummary:
 
 
 def _host(url: str | None) -> str:
-    if not url:
+    if not url or not url.strip():
         return ""
+    url = url.split()[0]  # the agent sometimes appends commentary after the URL
     parsed = urlparse(url if "//" in url else f"//{url}")
     host = (parsed.hostname or "").lower()
     return host.removeprefix("www.")

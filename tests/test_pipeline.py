@@ -196,3 +196,20 @@ def test_description_is_stored_for_ok_companies(conn):
     cf = facts_for("a").model_copy(update={"description": "Makes widgets."})
     run_weekly(conn, [st("a")], FakeClient({"a": cf}), RUBRIC, SETTINGS)
     assert db.latest_descriptions(conn, db.latest_run_id(conn)) == {"a": "Makes widgets."}
+
+
+def test_website_field_with_agent_commentary_is_reduced_to_the_url(conn):
+    noisy = "https://www.a.com (not verified: my searches did not return any page from a.com)"
+    cf = facts_for("a", resolved=noisy)
+    cf = cf.model_copy(update={"retrieved_urls": ["https://a.com/about"]})
+    summary = run_weekly(conn, [st("a")], FakeClient({"a": cf}), RUBRIC, SETTINGS)
+    assert summary.ok == 1
+
+
+def test_noisy_website_without_own_domain_evidence_is_unverified_not_mismatch(conn):
+    noisy = "https://www.a.com (not verified: no page returned)"
+    cf = facts_for("a", resolved=noisy)
+    cf = cf.model_copy(update={"facts": [f.model_copy(update={"source_urls": ["https://other.com/x"]}) for f in cf.facts]})
+    run_weekly(conn, [st("a")], FakeClient({"a": cf}), RUBRIC, SETTINGS)
+    reason = conn.execute("SELECT reason FROM company_status WHERE slug='a'").fetchone()[0]
+    assert reason.startswith("identity unverified")
