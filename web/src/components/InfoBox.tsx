@@ -13,23 +13,15 @@ export function InfoBox({ data }: { data: Data }) {
       </summary>
       <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">
         A weekly, fully automated ranking of {tracked} German AI and robotics startups founded in 2022 or later.
-        An AI research agent searches the public web for each company; fixed rules then turn what it finds into scores.
       </p>
-      <WorkflowGraphic />
-      <ol className="mt-4 grid gap-4 text-sm text-slate-300 sm:grid-cols-3">
-        <li className="rounded-xl bg-white/5 p-4">
-          <b className="block text-white">1 · Research</b>
-          The agent looks up funding, headcount, investors, founders' track record, product releases and press coverage, and keeps a source link for every finding.
-        </li>
-        <li className="rounded-xl bg-white/5 p-4">
-          <b className="block text-white">2 · Scoring</b>
-          Plain code, not the AI, maps each finding to 0–10 points per category using fixed thresholds. The {n} category scores add up to at most {data.max_total}.
-        </li>
-        <li className="rounded-xl bg-white/5 p-4">
-          <b className="block text-white">3 · Honest labels</b>
-          Solid = reported with a source. Hatched = the agent's estimate. Dotted = no reliable information, so the company's average stands in. At least {data.min_categories} of {n} categories are needed to be ranked.
-        </li>
-      </ol>
+      <WorkflowGraphic categories={n} maxTotal={data.max_total} />
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-white/5 px-4 py-3 text-xs text-slate-300">
+        <b className="text-white">How to read the bars</b>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-5 rounded-sm bg-slate-400" />reported, with a source</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-5 rounded-sm bg-slate-400 seg-hatch" />the agent's estimate</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-5 rounded-sm border border-dashed border-slate-400" />no reliable information: the company's average stands in</span>
+        <span className="text-slate-400">· ranked from {data.min_categories} of {n} categories</span>
+      </div>
       <p className="mt-4 max-w-3xl text-sm leading-relaxed text-slate-400">
         <b className="text-slate-200">Try it:</b> hover a bar for the reasoning behind a score, click a name for the sources, or drag the handles between the weights to rank by what matters to you.
         Automated research can be wrong or outdated; this is a showcase project, not investment advice.{" "}
