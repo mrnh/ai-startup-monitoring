@@ -1,4 +1,5 @@
 import type { Data } from "../lib/types";
+import { WorkflowGraphic } from "./WorkflowGraphic";
 
 export function InfoBox({ data }: { data: Data }) {
   const tracked = data.ranked.length + data.insufficient.length + data.not_ok.length;
@@ -14,6 +15,7 @@ export function InfoBox({ data }: { data: Data }) {
         A weekly, fully automated ranking of {tracked} German AI and robotics startups founded in 2022 or later.
         An AI research agent searches the public web for each company; fixed rules then turn what it finds into scores.
       </p>
+      <WorkflowGraphic />
       <ol className="mt-4 grid gap-4 text-sm text-slate-300 sm:grid-cols-3">
         <li className="rounded-xl bg-white/5 p-4">
           <b className="block text-white">1 · Research</b>
