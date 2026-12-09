@@ -73,3 +73,20 @@ def test_site_workflow_has_no_secrets_no_agent_and_safe_triggers():
     assert triggers["push"]["branches"] == ["main"]
     assert "secrets." not in text and "environment: production" not in text
     assert "startup_monitoring run" not in text and "ANTHROPIC" not in text
+
+
+# Minimum major versions whose action.yml declares `runs.using: node24` (checked 2026-12-09 against the
+# tags in each action's repository); older majors still run on the deprecated Node 20.
+MIN_NODE24 = {
+    "actions/checkout": 5, "actions/setup-node": 5, "astral-sh/setup-uv": 7,
+    "actions/upload-artifact": 6, "actions/download-artifact": 7,
+    "actions/upload-pages-artifact": 5, "actions/deploy-pages": 5,
+}
+
+
+def test_actions_use_node24_versions():
+    import re
+    for path in WF.glob("*.yml"):
+        for name, major in re.findall(r"uses:\s*([\w./-]+)@v(\d+)", path.read_text()):
+            assert name in MIN_NODE24, f"{path.name}: unknown action {name}, add it to MIN_NODE24"
+            assert int(major) >= MIN_NODE24[name], f"{path.name}: {name}@v{major} still runs on Node 20"

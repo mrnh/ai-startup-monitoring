@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 60
     environment: production        # holds the only secret
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Restore database from the data branch
         run: |
           mkdir -p work
@@ -27,7 +27,7 @@ jobs:
             git fetch --depth=1 origin data
             git show FETCH_HEAD:startups.db > work/startups.db
           fi
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - run: uv sync
       - name: Research and score
         env:
@@ -37,7 +37,7 @@ jobs:
           ARGS=""
           if [ -n "$RUN_CAP_EUR" ]; then ARGS="--run-cap-eur $RUN_CAP_EUR"; fi
           uv run python -m startup_monitoring run --db work/startups.db $ARGS
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -47,10 +47,10 @@ jobs:
         working-directory: web
       - name: Build site
         run: uv run python -m startup_monitoring build --db work/startups.db --out site_out --web web/dist
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site_out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always() && hashFiles('work/startups.db') != ''
         with:
           name: database
@@ -68,7 +68,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
   persist:
     needs: research
     if: ${{ always() && needs.research.result != 'skipped' }}
@@ -77,9 +77,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: dl
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         continue-on-error: true
         with:
           name: database

@@ -479,7 +479,7 @@ wheels = [
 
 [[package]]
 name = "startup-monitoring"
-version = "0.2.15"
+version = "0.2.16"
 source = { editable = "." }
 dependencies = [
     { name = "anthropic" },
