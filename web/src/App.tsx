@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { InfoBox } from "./components/InfoBox";
 import { CompanyPage } from "./components/CompanyPage";
 import { Methodology } from "./components/Methodology";
 import { RankingTable } from "./components/RankingTable";
@@ -38,6 +39,7 @@ export function App() {
       {company ? <CompanyPage data={data} slug={decodeURIComponent(company)} />
         : hash === "#/methodology" ? <Methodology data={data} />
         : data.run && <>
+          <InfoBox data={data} />
           <TopChart ranked={view} categories={data.categories} maxTotal={data.max_total} weights={weights} onWeights={setCustom} />
           <RankingTable ranked={view} categories={data.categories} custom={!!custom} />
           {data.insufficient.length > 0 && <section className="card p-4 text-sm text-slate-300"><h2 className="mb-2 font-semibold">Insufficient data (not ranked)</h2>{data.insufficient.map((i) => <a key={i.slug} className="mr-4 underline" href={`#/company/${i.slug}`}>{i.name}</a>)}</section>}
