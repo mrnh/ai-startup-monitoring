@@ -12,7 +12,7 @@ startups:
   - {slug: protea, name: "Protea", website: "https://protea.ai", hq: "Munich", sector_label: "Robotics", status: active}  # confirmed by owner 2026-12-02
   - {slug: kausable, name: "Kausable", website: "https://kausable.ai", hq: "Heidelberg", sector_label: "AI", status: active}  # confirmed by owner 2026-12-02
   - {slug: generalmind, name: "GeneralMind", website: "https://generalmind.com", hq: "Berlin", sector_label: "AI", status: active}  # confirmed by owner 2026-12-02
-  - {slug: interloom, name: "Interloom Technologies", website: "https://interloom.com", hq: "Munich", sector_label: "AI", status: active}  # TODO confirm website
+  - {slug: interloom, name: "Interloom Technologies", website: "https://interloom.com", hq: "Munich", sector_label: "AI", status: active}  # confirmed by owner 2026-12-09 (https://interloom.com/en/)
   - {slug: atira, name: "Atira", website: "https://atira.ai", hq: "Gräfelfing", sector_label: "AI", status: active}  # confirmed by owner 2026-12-02
   - {slug: telli, name: "telli", website: "https://telli.com", hq: "Berlin", sector_label: "AI", status: active}  # confirmed by owner 2026-12-02
   - {slug: rulemapping, name: "Rulemapping Solutions", website: "https://rulemapping.com", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
