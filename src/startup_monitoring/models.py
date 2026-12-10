@@ -1,6 +1,7 @@
 """Domain models: categories, fact states, validated facts returned by the research agent."""
 
 from typing import Literal
+import math
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, field_validator, model_validator
@@ -26,6 +27,13 @@ class Fact(BaseModel):
     source_urls: list[str] = []
     confidence: Literal["low", "medium", "high"] | None = None
     rationale: str | None = None
+
+    @field_validator("value")
+    @classmethod
+    def _finite(cls, v):
+        if isinstance(v, float) and not math.isfinite(v):
+            raise ValueError("value must be a finite number")
+        return v
 
     @field_validator("source_urls")
     @classmethod

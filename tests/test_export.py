@@ -1,5 +1,4 @@
 import json
-import re
 from pathlib import Path
 
 import pytest
@@ -142,3 +141,15 @@ def test_description_exported_and_falls_back_to_earlier_run(conn, tmp_path):
     alpha = next(i for i in data["ranked"] if i["slug"] == "alpha")
     beta = next(i for i in data["ranked"] if i["slug"] == "beta")
     assert alpha["description"] == "Alpha builds things." and beta["description"] is None
+
+
+def test_not_ok_reasons_do_not_publish_raw_provider_text(conn, tmp_path):
+    seed(conn)
+    rid = db.latest_run_id(conn)
+    db.save_company_status(conn, rid, "beta", "failed", "RateLimitError: Error code 429 {'org': 'acme-secret-org'}")
+    db.save_company_status(conn, rid, "sparse", "failed", "identity unverified: no page on x.com; cited hosts: y.com")
+    data, _ = export(conn, tmp_path)
+    reasons = {n["slug"]: n["reason"] for n in data["not_ok"]}
+    assert "acme-secret-org" not in json.dumps(data)
+    assert reasons["beta"].startswith("research error")
+    assert reasons["sparse"].startswith("identity unverified")

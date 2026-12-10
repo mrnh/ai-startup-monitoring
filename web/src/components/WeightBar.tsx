@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { COLORS, label } from "../lib/chart";
 import type { Weights } from "../lib/weights";
@@ -12,6 +12,8 @@ interface Props {
  *  the left one gains what the right one loses, all other weights stay put. */
 export function WeightBar({ categories, weights, custom, onMove, onReset }: Props) {
   const barRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+  const copy = () => navigator.clipboard?.writeText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
   const drag = useRef<{ index: number; startX: number; startLeft: number } | null>(null);
 
   const down = (e: PointerEvent<HTMLDivElement>, index: number) => {
@@ -38,6 +40,7 @@ export function WeightBar({ categories, weights, custom, onMove, onReset }: Prop
         <div className="flex items-center gap-2 text-xs">
           {custom
             ? <><span className="rounded bg-indigo-500/20 px-2 py-0.5 text-indigo-200">Custom weights</span>
+                <button onClick={copy} className="rounded border border-white/15 px-2 py-0.5 text-slate-200 hover:bg-white/10">{copied ? "Link copied" : "Copy link"}</button>
                 <button onClick={onReset} className="rounded border border-white/15 px-2 py-0.5 text-slate-200 hover:bg-white/10">Reset to equal</button></>
             : <span className="text-slate-400">Equal weights (official ranking) · drag a handle between two categories to shift weight</span>}
         </div>

@@ -1,6 +1,5 @@
 from pathlib import Path
 
-import pytest
 
 from startup_monitoring.cli import main
 from startup_monitoring.models import CATEGORIES, CompanyFacts, Fact

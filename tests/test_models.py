@@ -38,3 +38,10 @@ def test_valid_fact_roundtrip():
 def test_source_urls_must_be_http_urls(bad):
     with pytest.raises(ValidationError):
         Fact(category="headcount_growth", key="headcount", value=1, state="reported", source_urls=[bad])
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), float("-inf")])
+def test_non_finite_values_are_rejected(bad):
+    with pytest.raises(ValidationError):
+        Fact(category="funding_valuation", key="total_funding_eur_m", value=bad, state="estimated",
+             rationale="x", confidence="low")

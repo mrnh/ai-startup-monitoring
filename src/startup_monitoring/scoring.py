@@ -55,6 +55,7 @@ def rank_companies(scores: dict[str, list[CategoryScore]], names: dict[str, str]
                                len(known) >= min_categories and bool(known)))
     ranked = sorted((r for r in rows if r.ranked), key=lambda r: (-r.rescaled_total, r.name))
     unranked = sorted((r for r in rows if not r.ranked), key=lambda r: r.name)
-    for i, r in enumerate(ranked, 1):
-        r.rank = i
+    for i, r in enumerate(ranked, 1):  # equal totals share a rank (1, 2, 2, 4)
+        tied = i > 1 and round(r.rescaled_total, 6) == round(ranked[i - 2].rescaled_total, 6)
+        r.rank = ranked[i - 2].rank if tied else i
     return ranked + unranked

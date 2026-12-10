@@ -45,8 +45,10 @@ Static React app (Vite + TypeScript + Tailwind) that reads a single `data.json` 
   dotted = placeholder. Hover a segment for the finding and a short rationale; click a name for sources.
 - Adjustable category weights (display only): drag a handle between two categories to shift weight
   between them. The top 10 and the table re-rank live; the stored data and the weekly ranking always
-  use equal weights.
-- Company pages with an agent-written description, all facts, sources and confidence.
+  use equal weights. The address bar follows the weights (`#/?w=...`), so a link can be shared.
+- Company pages with an agent-written description, all facts, sources and confidence. (`retrieved_at` in the
+  database is the time a fact was stored, not when its source page was fetched.)
+- Favicon and a social preview card for shared links (`web/public/`).
 - Info box with a workflow infographic, a methodology page, and a staleness banner when the data is older than 10 days.
 
 ## Run locally

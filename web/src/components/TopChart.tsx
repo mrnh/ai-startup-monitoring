@@ -58,8 +58,8 @@ export function Bar({ item, max, animate = true, weights }: { item: Ranked; max:
   );
 }
 
-export function TopChart({ ranked, categories, maxTotal, weights, onWeights }:
-  { ranked: Ranked[]; categories: string[]; maxTotal: number; weights: Weights; onWeights: (w: Weights | null) => void }) {
+export function TopChart({ ranked, categories, weights, onWeights }:
+  { ranked: Ranked[]; categories: string[]; weights: Weights; onWeights: (w: Weights | null) => void }) {
   const [hover, setHover] = useState<string | null>(null);
   const top = topTen(ranked);
   if (!top.length) return <p className="text-slate-400">No ranked companies yet.</p>;

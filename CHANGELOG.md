@@ -1,0 +1,38 @@
+# Changelog
+
+Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch number.
+
+## 0.3.0 - 2026-12-10
+
+### Added
+- Adjustable category weights: drag the handles between categories; the top 10 and the table re-rank live. The
+  address bar keeps the weights (`#/?w=...`), so a link can be shared; a "Copy link" button helps.
+- Collapsible info box with a workflow infographic that marks which step is AI and which is plain code.
+- Company descriptions written by the research agent from public sources (stored per run).
+- Tooltips on every bar segment: finding, short rationale, and the weight's effect when custom weights are on.
+- Favicon and a social preview image (Open Graph / Twitter card) for shared links.
+- `CHANGELOG.md`.
+
+### Changed
+- Companies with equal scores now share a rank (1, 2, 2, 4) instead of an arbitrary order by name.
+- Facts from the agent are validated against the rubric: unknown or duplicate metrics are dropped, NaN/Infinity rejected.
+- Failure reasons shown on the site no longer include raw provider/SDK error text.
+- Search budget per company raised from 6 to 8.
+- Workflow actions bumped to versions that run on Node 24 (enforced by a test); README rewritten.
+
+### Fixed
+- Identity check no longer fails on agent commentary appended to the website URL (e.g. `https://x.ai (not verified ...)`).
+- Interloom website confirmed.
+
+## 0.2.0 - 0.2.16 - 2026-12-03 to 2026-12-09
+
+- New React dashboard (Vite, TypeScript, Tailwind) fed by a `data.json` exported from SQLite; the Jinja/Plotly site is gone.
+- Top-10 stacked bar chart as the centrepiece; missing categories shown as dotted placeholders (display only).
+- `site.yml`: redeploy the dashboard from the stored database without running the agent (no key, no cost).
+- Identity check based on the search results; "searched but found nothing" for count metrics becomes an estimated 0.
+- Six categories (dropped revenue and public perception), rubric `2026.12-draft-2`, minimum 5 of 6 categories to be ranked.
+
+## 0.1.0 - 2026-12-02
+
+- First release: weekly GitHub Action, Claude research agent with web search, scoring in code from a versioned rubric,
+  append-only SQLite history persisted on the `data` branch, static dashboard on GitHub Pages, budget guard.

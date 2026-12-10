@@ -17,7 +17,9 @@ CREATE TABLE IF NOT EXISTS company_status(
   run_id INTEGER, slug TEXT, status TEXT, reason TEXT, PRIMARY KEY(run_id, slug));
 CREATE TABLE IF NOT EXISTS fact(
   id INTEGER PRIMARY KEY AUTOINCREMENT, run_id INTEGER, slug TEXT, category TEXT, key TEXT,
-  value TEXT, unit TEXT, state TEXT, source_urls TEXT, retrieved_at TEXT, confidence TEXT,
+  value TEXT, unit TEXT, state TEXT, source_urls TEXT,
+  retrieved_at TEXT, /* insert time, not page fetch time */
+  confidence TEXT,
   rationale TEXT, verification_status TEXT NOT NULL DEFAULT 'unverified');
 CREATE TABLE IF NOT EXISTS score(
   run_id INTEGER, slug TEXT, category TEXT, score INTEGER, state TEXT,

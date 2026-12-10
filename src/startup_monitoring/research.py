@@ -51,6 +51,19 @@ def ground_facts(cf: CompanyFacts, retrieved: set[str]) -> CompanyFacts:
     return cf.model_copy(update={"facts": facts, "retrieved_urls": sorted(retrieved)})
 
 
+def restrict_to_rubric(cf: CompanyFacts, rubric: Rubric) -> CompanyFacts:
+    """Keep only facts for a metric the rubric knows (matching category and key); the first one per metric wins."""
+    allowed = {(c, rubric.categories[c].metric) for c in CATEGORIES}
+    seen: set[tuple[str, str]] = set()
+    facts = []
+    for f in cf.facts:
+        k = (f.category, f.key)
+        if k in allowed and k not in seen:
+            seen.add(k)
+            facts.append(f)
+    return cf.model_copy(update={"facts": facts})
+
+
 def apply_zero_policy(cf: CompanyFacts, rubric: Rubric) -> CompanyFacts:
     """Count metrics: 'searched but found nothing' is an estimated 0 (low confidence), not a gap."""
     facts = list(cf.facts)
@@ -103,14 +116,16 @@ class ClaudeResearchClient:
         return (
             "You research one startup using web search and report facts as JSON. "
             "Reply with ONLY a JSON object: "
-            '{"website_resolved": "<official website URL you identified>", "description": "<1-3 sentences on what the company does '
-            'and offers, only as stated by its own site or your search results; no valuation or speculation>", "facts": [ ... ]}.\n'
+            '{"website_resolved": "<official website URL you identified>", '
+            '"description": "<1-3 sentences on what the company does and offers, only as stated by its own site '
+            'or your search results; no valuation or speculation>", "facts": [ ... ]}.\n'
             "Each fact: {category, key, value (number or null), unit, state, source_urls, confidence, rationale}.\n"
             f"Report exactly one fact per metric:\n{metrics}\n"
             'state is "reported" (found in a source: source_urls must hold >=1 URL), '
             '"estimated" (educated guess: give rationale with method and inputs, plus confidence '
             'low|medium|high), or "missing" (no reliable basis: value null). '
-            "Never present a guess as reported. Cite the company's own website for at least one fact. Make sure you research the company at the given website, "
+            "Never present a guess as reported. Cite the company's own website for at least one fact. "
+            "Make sure you research the company at the given website, "
             "not another company with a similar name."
         )
 
@@ -150,7 +165,8 @@ class ClaudeResearchClient:
         messages: list[dict] = [{
             "role": "user",
             "content": f"Research this startup: {startup.name} (website {startup.website}, "
-                       f"HQ {startup.hq}, sector {startup.sector_label}). Start with a web search for the company's own website "
+                       f"HQ {startup.hq}, sector {startup.sector_label}). "
+                       f"Start with a web search for the company's own website "
                        f"({startup.website}) before researching anything else, and cite pages from it.",
         }]
         last: ResearchError | None = None
@@ -158,7 +174,8 @@ class ClaudeResearchClient:
         for _ in range(2):
             text = self._call(messages, startup.slug, guard, retrieved)
             try:
-                return apply_zero_policy(ground_facts(parse_company_facts(text, startup.slug), retrieved), self._rubric)
+                cf = restrict_to_rubric(parse_company_facts(text, startup.slug), self._rubric)
+                return apply_zero_policy(ground_facts(cf, retrieved), self._rubric)
             except ResearchError as e:
                 last = e
                 messages = messages + [

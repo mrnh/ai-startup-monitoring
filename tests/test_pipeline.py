@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from startup_monitoring import db
-from startup_monitoring.budget import BudgetGuard, RunBudgetExceeded
+from startup_monitoring.budget import RunBudgetExceeded
 from startup_monitoring.config import Startup, load_rubric, load_settings
 from startup_monitoring.models import CATEGORIES, CompanyFacts, Fact
 

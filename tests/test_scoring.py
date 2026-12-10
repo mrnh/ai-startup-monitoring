@@ -68,12 +68,12 @@ def test_zero_known_categories_does_not_crash():
     assert rows[0].ranked is False and rows[0].rescaled_total is None and rows[0].coverage == 0.0
 
 
-def test_ties_ordered_by_name_and_unranked_last():
+def test_ties_share_a_rank_are_listed_by_name_and_unranked_last():
     rows = rank_companies(
         {"z": _scores(N), "m": _scores(N), "u": _scores(2), "h": _scores(N, 9)},
         {"z": "Zed", "m": "Mu", "u": "Un", "h": "Hi"}, 4)
     assert [r.slug for r in rows] == ["h", "m", "z", "u"]
-    assert [r.rank for r in rows] == [1, 2, 3, None]
+    assert [r.rank for r in rows] == [1, 2, 2, None]  # competition ranking: 1, 2, 2, (4)
 
 
 def test_save_scores_and_ranking_roundtrip(tmp_path):

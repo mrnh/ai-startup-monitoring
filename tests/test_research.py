@@ -180,3 +180,20 @@ def test_description_is_optional():
 def test_system_prompt_asks_for_a_short_factual_description():
     c, _ = client([resp(VALID)])
     assert '"description"' in c._system and "what the company does" in c._system
+
+
+def test_nan_in_model_output_is_a_schema_error():
+    raw = VALID.replace('"value": 40', '"value": NaN', 1)
+    with pytest.raises(ResearchError):
+        parse_company_facts(raw, "x")
+
+
+def test_unknown_metrics_and_duplicates_are_dropped_first_one_wins():
+    extra = ('{"category": "made_up", "key": "whatever", "value": 1, "state": "estimated", "rationale": "r", '
+             '"confidence": "low"}, {"category": "funding_valuation", "key": "total_funding_eur_m", "value": 999, '
+             '"state": "estimated", "rationale": "r", "confidence": "low"}, ')
+    c, _ = client([resp(VALID.replace('"facts": [', '"facts": [' + extra, 1))])
+    cf = c.research(STARTUP, guard())
+    keys = [f.key for f in cf.facts]
+    assert "whatever" not in keys
+    assert keys.count("total_funding_eur_m") == 1
