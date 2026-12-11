@@ -21,7 +21,6 @@ startups:
   - {slug: makerverse, name: "MakerVerse", website: "https://makerverse.com", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website
   - {slug: emidat, name: "Emidat", website: "https://emidat.com", hq: "Germany", sector_label: "AI", status: active}  # TODO confirm website
   - {slug: finches, name: "Finches", website: "https://finches.ai", hq: "Seefeld", sector_label: "AI", status: active}  # TODO confirm website
-  - {slug: terras, name: "Terras", website: "https://terras.ai", hq: "Berlin", sector_label: "AI", status: active}  # TODO confirm website  # sector tag may be wrong (likely not AI/robotics); activated by owner 2026-12-11
   - {slug: blockbrain, name: "Blockbrain", website: "https://blockbrain.ai", hq: "Stuttgart", sector_label: "Fintech", status: active}  # TODO confirm website
   - {slug: mirelo-ai, name: "Mirelo AI", website: "https://mirelo.ai", hq: "Berlin", sector_label: "Consumer Services", status: active}  # confirmed by owner 2026-12-02
   - {slug: cortea-ai, name: "Cortea AI", website: "https://cortea.ai", hq: "Berlin", sector_label: "Legal", status: active}  # TODO confirm website
@@ -29,6 +28,6 @@ startups:
   - {slug: stark, name: "Stark", website: "https://stark-defence.com", hq: "Berlin", sector_label: "Defence", status: active}  # confirmed by owner 2026-12-02
   - {slug: swarm-biotactics, name: "SWARM Biotactics", website: "https://swarm-biotactics.com", hq: "Kassel", sector_label: "Defence", status: active}  # TODO confirm website
   - {slug: tytan-technologies, name: "TYTAN Technologies", website: "https://tytan-technologies.com", hq: "Munich", sector_label: "Defence", status: active}  # TODO confirm website
-  - {slug: project-q, name: "Project Q", website: "https://project-q.com", hq: "Munich", sector_label: "Defence", status: active}  # TODO confirm website
-  - {slug: twentyfour-industries, name: "Twentyfour Industries", website: "https://twentyfour.industries", hq: "Munich", sector_label: "Defence", status: active}  # TODO confirm website
-  - {slug: alpine-eagle, name: "Alpine Eagle", website: "https://alpine-eagle.ai", hq: "Munich", sector_label: "Defence", status: active}  # TODO confirm website
+  - {slug: project-q, name: "Project Q", website: "https://www.project-q.ai", hq: "Munich", sector_label: "Defence", status: active}  # confirmed by owner 2026-12-11
+  - {slug: twentyfour-industries, name: "Twentyfour Industries", website: "https://www.twentyfour.industries", hq: "Munich", sector_label: "Defence", status: active}  # confirmed by owner 2026-12-11
+  - {slug: alpine-eagle, name: "Alpine Eagle", website: "https://alpineeagle.com", hq: "Munich", sector_label: "Defence", status: active}  # confirmed by owner 2026-12-11

@@ -8,7 +8,7 @@ Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch numb
 - The full ranking table is now a collapsed accordion, so the first view is the chart.
 - Calm palette: news presence uses `primary-300` (#457880); funding moves to `text-200` (#57687c).
 - Accordion chevron is larger and points right when closed, down when open.
-- Four candidate companies (Terras, Project Q, Twentyfour Industries, Alpine Eagle) are now active (about €0.20 more per run).
+- Three candidate companies (Project Q, Twentyfour Industries, Alpine Eagle) are now active, 29 in total; Terras dropped (not an AI company).
 - New subtitle ("Showcase: ...") and a shorter hint under the weight bar.
 
 ## 0.3.2 - 2026-12-11
