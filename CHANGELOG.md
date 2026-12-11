@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch number.
 
+## 0.3.1 - 2026-12-11
+
+### Added
+- Two display toggles in the page footer: light/dark theme and vivid/calm chart colours ("calm" is one blue-to-green
+  ramp instead of six hues). Choices are remembered in the browser and applied before first paint.
+
 ## 0.3.0 - 2026-12-10
 
 ### Added

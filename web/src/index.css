@@ -2,12 +2,68 @@
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
-html { background: #0b0d14; color: #e6e8ee; }
-body { margin: 0; background:
-  radial-gradient(900px 400px at 15% -10%, rgba(99,102,241,.18), transparent),
-  radial-gradient(700px 400px at 90% 0%, rgba(34,211,238,.10), transparent), #0b0d14; min-height: 100vh; }
+
+/* Dark theme and "vivid" chart colours are the defaults. */
+:root {
+  --page-bg: #0b0d14;
+  --page-fg: #e6e8ee;
+  --glow-1: rgba(99, 102, 241, .18);
+  --glow-2: rgba(34, 211, 238, .10);
+  --card-bg: rgba(255, 255, 255, .04);
+  --card-border: rgba(255, 255, 255, .08);
+  --tooltip-bg: rgba(18, 21, 31, .95);
+  --shadow-color: rgba(0, 0, 0, .5);
+  --cat-funding_valuation: #6366f1;
+  --cat-headcount_growth: #22d3ee;
+  --cat-investor_quality: #a78bfa;
+  --cat-team_track_record: #f472b6;
+  --cat-product_momentum: #34d399;
+  --cat-news_presence: #fbbf24;
+}
+
+/* Light theme: re-map the Tailwind colours the UI uses (white<->dark, slate scale reversed, accents deepened). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page-bg: #f6f7fb;
+  --page-fg: #0f172a;
+  --glow-1: rgba(99, 102, 241, .12);
+  --glow-2: rgba(34, 211, 238, .10);
+  --card-bg: #ffffff;
+  --card-border: rgba(15, 23, 42, .10);
+  --tooltip-bg: rgba(255, 255, 255, .97);
+  --shadow-color: rgba(15, 23, 42, .18);
+  --color-white: #0f172a;
+  --color-black: #ffffff;
+  --color-slate-200: #1e293b;
+  --color-slate-300: #334155;
+  --color-slate-400: #52617a;
+  --color-slate-500: #64748b;
+  --color-slate-600: #94a3b8;
+  --color-indigo-200: #3730a3;
+  --color-indigo-300: #4338ca;
+  --color-indigo-400: #4f46e5;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-emerald-300: #047857;
+  --color-red-300: #b91c1c;
+}
+
+/* "Calm" chart colours: one blue-to-green ramp with similar saturation instead of six different hues. */
+:root[data-palette="calm"] {
+  --cat-funding_valuation: #6875ca;
+  --cat-headcount_growth: #86abd5;
+  --cat-investor_quality: #68b6ca;
+  --cat-team_track_record: #86d5ca;
+  --cat-product_momentum: #68ca9c;
+  --cat-news_presence: #86d596;
+}
+
+html { background: var(--page-bg); color: var(--page-fg); }
+body { margin: 0; min-height: 100vh; background:
+  radial-gradient(900px 400px at 15% -10%, var(--glow-1), transparent),
+  radial-gradient(700px 400px at 90% 0%, var(--glow-2), transparent), var(--page-bg); }
 a { color: inherit; }
-.card { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; }
+.card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; }
 .seg-hatch { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.38) 0 3px, transparent 3px 7px); }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .bar { transform-origin: left; animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }

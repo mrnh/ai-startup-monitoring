@@ -6,6 +6,14 @@
     <title>Top German AI &amp; Robotics Startups — weekly ranking</title>
     <meta name="description" content="Weekly, source-backed ranking of German AI and robotics startups. An AI agent researches, plain code scores, every finding is labelled reported, estimated or missing." />
     <meta name="theme-color" content="#0b0d14" />
+    <script>
+      /* apply the saved display preferences before first paint (no flash) */
+      try {
+        var d = document.documentElement;
+        d.dataset.theme = localStorage.getItem("sm-theme") === "light" ? "light" : "dark";
+        d.dataset.palette = localStorage.getItem("sm-palette") === "calm" ? "calm" : "vivid";
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Top German AI &amp; Robotics Startups" />

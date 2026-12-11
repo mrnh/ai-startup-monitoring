@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DisplayToggles } from "./components/DisplayToggles";
 import { InfoBox } from "./components/InfoBox";
 import { CompanyPage } from "./components/CompanyPage";
 import { Methodology } from "./components/Methodology";
@@ -60,7 +61,10 @@ export function App() {
           {data.insufficient.length > 0 && <section className="card p-4 text-sm text-slate-300"><h2 className="mb-2 font-semibold">Insufficient data (not ranked)</h2>{data.insufficient.map((i) => <a key={i.slug} className="mr-4 underline" href={`#/company/${i.slug}`}>{i.name}</a>)}</section>}
           {data.not_ok.length > 0 && <section className="card p-4 text-sm text-slate-400"><h2 className="mb-2 font-semibold text-slate-300">Research failed this run</h2><ul>{data.not_ok.map((n) => <li key={n.slug}>{n.name}: {n.reason ?? n.status}</li>)}</ul></section>}
         </>}
-      <footer className="pt-4 text-xs text-slate-500">v{data.version}{data.run && <> · run {data.run.started_at.slice(0, 10)} · rubric {data.run.rubric_version} · cost €{data.run.cost_eur?.toFixed(2)}</>} · Not investment advice · compares only the listed companies</footer>
+      <footer className="space-y-4 border-t border-white/10 pt-5 text-xs text-slate-500">
+        <DisplayToggles />
+        <div>v{data.version}{data.run && <> · run {data.run.started_at.slice(0, 10)} · rubric {data.run.rubric_version} · cost €{data.run.cost_eur?.toFixed(2)}</>} · Not investment advice · compares only the listed companies</div>
+      </footer>
     </div>
   );
 }

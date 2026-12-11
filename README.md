@@ -48,6 +48,7 @@ Static React app (Vite + TypeScript + Tailwind) that reads a single `data.json` 
   use equal weights. The address bar follows the weights (`#/?w=...`), so a link can be shared.
 - Company pages with an agent-written description, all facts, sources and confidence. (`retrieved_at` in the
   database is the time a fact was stored, not when its source page was fetched.)
+- Footer toggles for light/dark theme and vivid/calm chart colours (CSS variables in `web/src/index.css`).
 - Favicon and a social preview card for shared links (`web/public/`).
 - Info box with a workflow infographic, a methodology page, and a staleness banner when the data is older than 10 days.
 

@@ -24,7 +24,7 @@ export function Bar({ item, max, animate = true, weights }: { item: Ranked; max:
       {segs.map((s) => {
         const color = COLORS[s.category];
         const style = { width: `${total > 0 ? (s.width / total) * 100 : 0}%`,
-          ...(s.kind === "imputed" ? { border: `1.5px dotted ${color}`, background: `${color}22` } : { background: color }) };
+          ...(s.kind === "imputed" ? { border: `1.5px dotted ${color}`, background: `color-mix(in srgb, ${color} 14%, transparent)` } : { background: color }) };
         return (
           <div key={s.category} style={style} onMouseEnter={(e) => move(e, s)} onMouseMove={(e) => move(e, s)}
             className={`h-full first:rounded-l-md last:rounded-r-md ${s.kind === "estimated" ? "seg-hatch" : ""}`} />
@@ -32,7 +32,7 @@ export function Bar({ item, max, animate = true, weights }: { item: Ranked; max:
       })}
     </div>
     {tip && (
-        <div role="tooltip" className="pointer-events-none fixed z-50 w-max max-w-[22rem] rounded-xl border border-white/10 bg-[#12151f]/95 px-3 py-2 text-sm shadow-xl shadow-black/50 backdrop-blur"
+        <div role="tooltip" className="pointer-events-none fixed z-50 w-max max-w-[22rem] rounded-xl border border-white/10 bg-(--tooltip-bg) px-3 py-2 text-sm shadow-[0_12px_32px_var(--shadow-color)] backdrop-blur"
           style={{ left: Math.min(tip.x + 14, window.innerWidth - 360), top: tip.y + 16 }}>
           <div className="flex items-center gap-2 font-medium">
             <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COLORS[tip.seg.category] }} />{label(tip.seg.category)}

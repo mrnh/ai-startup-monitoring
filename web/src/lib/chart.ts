@@ -36,10 +36,11 @@ export function safeUrl(u: string): string | null {
   catch { return null; }
 }
 
-export const COLORS: Record<string, string> = {
-  funding_valuation: "#6366f1", headcount_growth: "#22d3ee", investor_quality: "#a78bfa",
-  team_track_record: "#f472b6", product_momentum: "#34d399", news_presence: "#fbbf24",
-};
+/** Category colours as CSS variables, so the palette can be switched (see index.css). */
+export const COLORS: Record<string, string> = Object.fromEntries(
+  ["funding_valuation", "headcount_growth", "investor_quality", "team_track_record", "product_momentum", "news_presence"]
+    .map((c) => [c, `var(--cat-${c})`]),
+);
 
 /** First two sentences of the agent's rationale, capped at ~240 characters (cut at a word boundary). */
 export function briefReason(text: string | null | undefined, maxLen = 240): string {
