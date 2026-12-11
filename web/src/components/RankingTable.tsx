@@ -25,7 +25,7 @@ export function RankingTable({ ranked, categories, custom = false }: { ranked: R
     <details className="card group overflow-hidden">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
         <h2 className="text-lg font-semibold">All ranked companies ({ranked.length}){custom && <span className="ml-2 rounded bg-indigo-500/20 px-2 py-0.5 text-xs font-normal text-indigo-200">custom weights</span>}</h2>
-        <span aria-hidden className="text-slate-400 transition-transform group-open:rotate-180">▾</span>
+        <span aria-hidden className="text-2xl leading-none text-slate-300 transition-transform -rotate-90 group-open:rotate-0">▾</span>
       </summary>
       <div className="flex justify-end px-4 pb-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name…" aria-label="Filter by name"
