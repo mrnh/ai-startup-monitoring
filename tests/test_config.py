@@ -8,19 +8,19 @@ STARTUPS = ROOT / "config" / "startups.yaml"
 RUBRIC = ROOT / "config" / "rubric.yaml"
 
 
-def test_startups_seed_has_26_active():
+def test_startups_seed_has_30_active():
     startups = load_startups(STARTUPS)
     active = [s for s in startups if s.status == "active"]
-    assert len(active) == 26
+    assert len(active) == 30
     slugs = [s.slug for s in startups]
     assert len(slugs) == len(set(slugs))
     assert all(s.website.startswith("https://") for s in startups)
 
 
-def test_candidates_flagged():
+def test_former_candidates_now_active():
     by_slug = {s.slug: s for s in load_startups(STARTUPS)}
     for slug in ("project-q", "twentyfour-industries", "alpine-eagle", "terras"):
-        assert by_slug[slug].status == "candidate"
+        assert by_slug[slug].status == "active"
 
 
 def test_rubric_covers_all_categories():
