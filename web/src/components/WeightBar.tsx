@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
-import { COLORS, label } from "../lib/chart";
+import { COLORS, INK, label } from "../lib/chart";
 import type { Weights } from "../lib/weights";
 
 interface Props {
@@ -48,8 +48,8 @@ export function WeightBar({ categories, weights, custom, onMove, onReset }: Prop
       <div ref={barRef} className="relative">
         <div className="flex h-14 select-none overflow-hidden rounded-lg">
           {categories.map((c) => (
-            <div key={c} style={{ width: `${weights[c] * 100}%`, background: COLORS[c] }}
-              className="flex min-w-0 flex-col items-center justify-center border-r border-black/30 text-[#0b0d14] last:border-r-0">
+            <div key={c} style={{ width: `${weights[c] * 100}%`, background: COLORS[c], color: INK[c], boxShadow: "inset 0 0 0 1px var(--edge)" }}
+              className="flex min-w-0 flex-col items-center justify-center border-r border-black/30 last:border-r-0">
               <span className="text-sm font-bold tabular-nums">{Math.round(weights[c] * 100)}%</span>
               <span className="hidden max-w-full truncate px-1 text-[10px] font-medium opacity-80 sm:block">{label(c)}</span>
             </div>

@@ -24,7 +24,7 @@ export function Bar({ item, max, animate = true, weights }: { item: Ranked; max:
       {segs.map((s) => {
         const color = COLORS[s.category];
         const style = { width: `${total > 0 ? (s.width / total) * 100 : 0}%`,
-          ...(s.kind === "imputed" ? { border: `1.5px dotted ${color}`, background: `color-mix(in srgb, ${color} 14%, transparent)` } : { background: color }) };
+          ...(s.kind === "imputed" ? { border: `1.5px dotted ${color}`, background: `color-mix(in srgb, ${color} 14%, transparent)` } : { background: color, boxShadow: "inset 0 0 0 1px var(--edge)" }) };
         return (
           <div key={s.category} style={style} onMouseEnter={(e) => move(e, s)} onMouseMove={(e) => move(e, s)}
             className={`h-full first:rounded-l-md last:rounded-r-md ${s.kind === "estimated" ? "seg-hatch" : ""}`} />

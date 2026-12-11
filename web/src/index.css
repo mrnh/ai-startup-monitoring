@@ -19,6 +19,15 @@
   --cat-team_track_record: #f472b6;
   --cat-product_momentum: #34d399;
   --cat-news_presence: #fbbf24;
+  /* text colour on top of a category colour (weight bar labels) */
+  --ink-funding_valuation: #0b0d14;
+  --ink-headcount_growth: #0b0d14;
+  --ink-investor_quality: #0b0d14;
+  --ink-team_track_record: #0b0d14;
+  --ink-product_momentum: #0b0d14;
+  --ink-news_presence: #0b0d14;
+  /* hairline around coloured segments, so very dark or very light colours keep a visible edge */
+  --edge: rgba(255, 255, 255, .22);
 }
 
 /* Light theme: re-map the Tailwind colours the UI uses (white<->dark, slate scale reversed, accents deepened). */
@@ -32,6 +41,7 @@
   --card-border: rgba(15, 23, 42, .10);
   --tooltip-bg: rgba(255, 255, 255, .97);
   --shadow-color: rgba(15, 23, 42, .18);
+  --edge: rgba(15, 23, 42, .28);
   --color-white: #0f172a;
   --color-black: #ffffff;
   --color-slate-200: #1e293b;
@@ -48,14 +58,18 @@
   --color-red-300: #b91c1c;
 }
 
-/* "Calm" chart colours: one blue-to-green ramp with similar saturation instead of six different hues. */
+/* "Calm" chart colours: the owner's palette (teal / green / slate), alternating light and dark neighbours.
+   primary-300, primary-100, accent-100, primary-200, accent-200, text-200. */
 :root[data-palette="calm"] {
-  --cat-funding_valuation: #6875ca;
-  --cat-headcount_growth: #86abd5;
-  --cat-investor_quality: #68b6ca;
-  --cat-team_track_record: #86d5ca;
-  --cat-product_momentum: #68ca9c;
-  --cat-news_presence: #86d596;
+  --cat-funding_valuation: #457880;
+  --cat-headcount_growth: #a4d8e1;
+  --cat-investor_quality: #4b9b6e;
+  --cat-team_track_record: #87bac3;
+  --cat-product_momentum: #00401b;
+  --cat-news_presence: #57687c;
+  --ink-funding_valuation: #ffffff;
+  --ink-product_momentum: #ffffff;
+  --ink-news_presence: #ffffff;
 }
 
 html { background: var(--page-bg); color: var(--page-fg); }

@@ -36,6 +36,12 @@ export function safeUrl(u: string): string | null {
   catch { return null; }
 }
 
+/** Text colour that stays readable on top of a category colour (see index.css). */
+export const INK: Record<string, string> = Object.fromEntries(
+  ["funding_valuation", "headcount_growth", "investor_quality", "team_track_record", "product_momentum", "news_presence"]
+    .map((c) => [c, `var(--ink-${c})`]),
+);
+
 /** Category colours as CSS variables, so the palette can be switched (see index.css). */
 export const COLORS: Record<string, string> = Object.fromEntries(
   ["funding_valuation", "headcount_growth", "investor_quality", "team_track_record", "product_momentum", "news_presence"]
