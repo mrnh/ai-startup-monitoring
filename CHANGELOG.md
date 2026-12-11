@@ -2,6 +2,13 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch number.
 
+## 0.3.3 - 2026-12-11
+
+### Changed
+- The full ranking table is now a collapsed accordion, so the first view is the chart.
+- Calm palette: news presence uses `primary-300` (#457880); funding moves to `text-200` (#57687c).
+- New subtitle ("Showcase: ...") and a shorter hint under the weight bar.
+
 ## 0.3.2 - 2026-12-11
 
 ### Changed

@@ -61,12 +61,12 @@
 /* "Calm" chart colours: the owner's palette (teal / green / slate), alternating light and dark neighbours.
    primary-300, primary-100, accent-100, primary-200, accent-200, text-200. */
 :root[data-palette="calm"] {
-  --cat-funding_valuation: #457880;
+  --cat-funding_valuation: #57687c;
   --cat-headcount_growth: #a4d8e1;
   --cat-investor_quality: #4b9b6e;
   --cat-team_track_record: #87bac3;
   --cat-product_momentum: #00401b;
-  --cat-news_presence: #57687c;
+  --cat-news_presence: #457880;
   --ink-funding_valuation: #ffffff;
   --ink-product_momentum: #ffffff;
   --ink-news_presence: #ffffff;

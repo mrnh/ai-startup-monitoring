@@ -22,9 +22,12 @@ export function RankingTable({ ranked, categories, custom = false }: { ranked: R
     </th>
   );
   return (
-    <section className="card overflow-hidden">
-      <div className="flex items-center justify-between gap-3 p-4">
+    <details className="card group overflow-hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 [&::-webkit-details-marker]:hidden">
         <h2 className="text-lg font-semibold">All ranked companies ({ranked.length}){custom && <span className="ml-2 rounded bg-indigo-500/20 px-2 py-0.5 text-xs font-normal text-indigo-200">custom weights</span>}</h2>
+        <span aria-hidden className="text-slate-400 transition-transform group-open:rotate-180">▾</span>
+      </summary>
+      <div className="flex justify-end px-4 pb-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name…" aria-label="Filter by name"
           className="w-44 rounded-lg border border-white/10 bg-black/30 px-3 py-1.5 text-sm outline-none focus:border-indigo-400" />
       </div>
@@ -53,6 +56,6 @@ export function RankingTable({ ranked, categories, custom = false }: { ranked: R
         </table>
       </div>
       <p className="p-4 text-xs text-slate-500">* rescaled · ᵉ estimated by the agent · ~ filled with the company's average, no data.</p>
-    </section>
+    </details>
   );
 }

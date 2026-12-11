@@ -46,7 +46,7 @@ export function App() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <a href="#/" className="no-underline"><h1 className="bg-gradient-to-r from-white to-indigo-300 bg-clip-text text-3xl font-extrabold tracking-tight text-transparent sm:text-4xl">Top German AI &amp; Robotics Startups</h1></a>
-          <p className="mt-1 text-slate-400">Weekly, source-backed ranking · score 0–{data.max_total}, stacked by category</p>
+          <p className="mt-1 text-slate-400">Showcase: How to build self-evaluation agentic AI solutions</p>
         </div>
         <nav className="text-sm text-slate-400"><a className="hover:text-white" href="#/methodology">Methodology</a></nav>
       </header>

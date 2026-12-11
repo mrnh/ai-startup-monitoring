@@ -42,7 +42,7 @@ export function WeightBar({ categories, weights, custom, onMove, onReset }: Prop
             ? <><span className="rounded bg-indigo-500/20 px-2 py-0.5 text-indigo-200">Custom weights</span>
                 <button onClick={copy} className="rounded border border-white/15 px-2 py-0.5 text-slate-200 hover:bg-white/10">{copied ? "Link copied" : "Copy link"}</button>
                 <button onClick={onReset} className="rounded border border-white/15 px-2 py-0.5 text-slate-200 hover:bg-white/10">Reset to equal</button></>
-            : <span className="text-slate-400">Equal weights (official ranking) · drag a handle between two categories to shift weight</span>}
+            : <span className="text-slate-400">Drag the handles to adjust rating priorities.</span>}
         </div>
       </div>
       <div ref={barRef} className="relative">
