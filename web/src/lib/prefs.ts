@@ -23,8 +23,8 @@ export function writePref(key: string, value: string, s: Store | null = store())
   try { s?.setItem(key, value); } catch { /* not persisted; the choice still applies for this visit */ }
 }
 
-export const readTheme = () => readPref<Theme>(KEYS.theme, THEMES, "dark");
-export const readPalette = () => readPref<Palette>(KEYS.palette, PALETTES, "vivid");
+export const readTheme = () => readPref<Theme>(KEYS.theme, THEMES, "light");
+export const readPalette = () => readPref<Palette>(KEYS.palette, PALETTES, "calm");
 
 export function applyPrefs(theme: Theme, palette: Palette): void {
   const root = document.documentElement;

@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch number.
 
+## 0.3.4 - 2026-12-13
+
+### Changed
+- Default display is now light theme with the calm palette (saved visitor choices are kept).
+
 ## 0.3.3 - 2026-12-11
 
 ### Changed
