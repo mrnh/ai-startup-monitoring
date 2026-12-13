@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch number.
 
+## 0.3.5 - 2026-12-13
+
+### Changed
+- Missing-data segments use a dashed outline in the chart (matching the legend) instead of a dotted one.
+
 ## 0.3.4 - 2026-12-13
 
 ### Changed

@@ -9,7 +9,7 @@ The current Jinja/Plotly site looks simple and dated. A first-time visitor shoul
 ## Goals
 - Hero: horizontal stacked bar chart of the top 10, sorted by total, each bar split into the 6 category contributions.
 - Below: sortable table of all ranked companies, "insufficient data" list, company detail page (facts, sources, trust labels), methodology page.
-- Trust labels kept: reported = solid, estimated = hatched (rationale on hover), **imputed** = dotted outline (category missing, filled with the company's mean of known categories).
+- Trust labels kept: reported = solid, estimated = hatched (rationale on hover), **imputed** = dashed outline (category missing, filled with the company's mean of known categories).
 - Imputation is display-only: `known_sum + missing × mean(known)` equals the stored `rescaled_total`; scoring and DB are unchanged.
 - Static site on GitHub Pages; visitors can never trigger the agent.
 - Trend chart only when ≥2 runs share a rubric version (hidden for now).

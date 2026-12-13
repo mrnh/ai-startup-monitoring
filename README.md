@@ -31,7 +31,7 @@ ci.yml      (push / pull request)  Python tests + web tests and build.   No secr
   estimated 0 with low confidence instead of `missing`.
 - **Ranking:** 6 categories x 0-10, equal weights (max 60). A company needs at least 5 of 6 categories
   to be ranked; otherwise it is listed under "Insufficient data". A missing category is rescaled
-  (mean of the known ones) and shown on the dashboard as a dotted placeholder.
+  (mean of the known ones) and shown on the dashboard as a dashed placeholder.
 - **Identity check:** many names are generic ("Plato", "Theo"). A company only passes if a page on its
   configured domain appears in the search results (or a reported source); otherwise it is marked failed
   for that run, and the reason names the hosts the agent cited.
@@ -42,7 +42,7 @@ ci.yml      (push / pull request)  Python tests + web tests and build.   No secr
 Static React app (Vite + TypeScript + Tailwind) that reads a single `data.json` exported from SQLite.
 
 - Top-10 stacked bar chart: one segment per category; solid = reported, hatched = estimated,
-  dotted = placeholder. Hover a segment for the finding and a short rationale; click a name for sources.
+  dashed = placeholder. Hover a segment for the finding and a short rationale; click a name for sources.
 - Adjustable category weights (display only): drag a handle between two categories to shift weight
   between them. The top 10 and the table re-rank live; the stored data and the weekly ranking always
   use equal weights. The address bar follows the weights (`#/?w=...`), so a link can be shared.

@@ -13,7 +13,7 @@ export function Legend({ categories }: { categories: string[] }) {
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400">
         <span className="inline-flex items-center gap-2"><span className="h-3 w-5 rounded-sm bg-slate-400" />Reported (solid)</span>
         <span className="inline-flex items-center gap-2"><span className="h-3 w-5 rounded-sm bg-slate-400 seg-hatch" />Estimated by the agent (hatched)</span>
-        <span className="inline-flex items-center gap-2"><span className="h-3 w-5 rounded-sm border border-dashed border-slate-400" />No data: filled with the company's average (dotted)</span>
+        <span className="inline-flex items-center gap-2"><span className="h-3 w-5 rounded-sm border border-dashed border-slate-400" />No data: filled with the company's average (dashed outline)</span>
       </div>
     </div>
   );

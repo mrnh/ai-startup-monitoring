@@ -11,7 +11,7 @@ export function Methodology({ data }: { data: Data }) {
       <ul className="list-disc space-y-1 pl-5">
         <li><b>Reported</b>: backed by a source link that the search actually returned.</li>
         <li><b>Estimated</b>: the agent's educated guess with a stated rationale and confidence; shown hatched. For count metrics (investors, product releases, news outlets) "searched and found nothing" becomes an estimated 0.</li>
-        <li><b>No data</b>: if a category could not be determined, the total is rescaled using the mean of the known categories. The chart shows this part dotted, filled with the company's average, so bar height equals the ranking score.</li>
+        <li><b>No data</b>: if a category could not be determined, the total is rescaled using the mean of the known categories. The chart shows this part with a dashed outline, filled with the company's average, so bar height equals the ranking score.</li>
         <li><b>Custom weights:</b> on the ranking page you can change the category weights by dragging the handles between categories. This only re-weights the stored category scores in your browser (score = Σ weight × category points × {data.categories.length}); the stored data and the weekly ranking always use equal weights. If a category without data is weighted above its equal share, the score contains more guesswork; that is marked with ⚠.</li>
         <li>Companies need at least {data.min_categories} of {data.categories.length} categories to be ranked.</li>
       </ul>
