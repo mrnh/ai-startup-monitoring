@@ -63,7 +63,7 @@ export function App() {
         </>}
       <footer className="space-y-4 border-t border-white/10 pt-5 text-xs text-slate-500">
         <DisplayToggles />
-        <div>v{data.version}{data.run && <> · run {data.run.started_at.slice(0, 10)} · rubric {data.run.rubric_version} · cost €{data.run.cost_eur?.toFixed(2)}</>} · Not investment advice · compares only the listed companies</div>
+        <div>v{data.version}{data.run && <> · run {data.run.started_at.slice(0, 16)} UTC · rubric {data.run.rubric_version} · cost €{data.run.cost_eur?.toFixed(2)}</>} · Not investment advice · compares only the listed companies</div>
       </footer>
     </div>
   );
