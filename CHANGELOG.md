@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch number.
 
+## 0.3.7 - 2026-12-14
+
+### Changed
+- Footer run time is shown in Central European time (CET/CEST).
+
 ## 0.3.6 - 2026-12-14
 
 ### Changed
