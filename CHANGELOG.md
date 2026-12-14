@@ -2,6 +2,11 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch number.
 
+## 0.3.8 - 2026-12-14
+
+### Changed
+- Footer label reads "latest run".
+
 ## 0.3.7 - 2026-12-14
 
 ### Changed
