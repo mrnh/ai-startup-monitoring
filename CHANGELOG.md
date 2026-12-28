@@ -2,6 +2,12 @@
 
 Versions follow `MAJOR.MINOR.PATCH`; every release bumps at least the patch number.
 
+## 0.3.9 - 2026-12-28
+
+### Changed
+- Weekly schedule paused (commented out in `weekly.yml`) so no API costs accrue. Manual dispatch still works;
+  uncomment the `schedule:` lines to resume.
+
 ## 0.3.8 - 2026-12-14
 
 ### Changed

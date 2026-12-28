@@ -10,7 +10,7 @@ per category (0-10), ranks them, and publishes an interactive dashboard on GitHu
 ## How it works
 
 ```
-weekly.yml  (scheduled Monday + manual dispatch; the only workflow that can spend API budget)
+weekly.yml  (manual dispatch; Monday schedule currently PAUSED, see the comment in the file; the only workflow that can spend API budget)
   1. restore startups.db from the `data` branch
   2. per company: research agent (Claude + web search) -> schema-validated facts, source URLs, description
   3. scoring in plain Python from a versioned rubric (config/rubric.yaml)  -- the LLM never scores

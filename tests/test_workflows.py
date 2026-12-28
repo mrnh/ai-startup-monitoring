@@ -17,9 +17,11 @@ def test_no_pull_request_target_anywhere():
         assert "pull_request_target" not in f.read_text()
 
 
-def test_weekly_triggers_are_exactly_schedule_and_dispatch():
+def test_weekly_triggers_are_only_schedule_and_manual_dispatch():
+    """The schedule may be paused (commented out), but nothing else may ever start the agent."""
     _, _, triggers = load("weekly.yml")
-    assert set(triggers) == {"schedule", "workflow_dispatch"}
+    assert "workflow_dispatch" in triggers
+    assert set(triggers) <= {"schedule", "workflow_dispatch"}
 
 
 def test_ci_has_no_secrets_and_read_only_permissions():
